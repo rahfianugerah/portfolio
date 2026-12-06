@@ -26,7 +26,7 @@ Target domains: **`rahfi.pro`** (the apex), with `www.rahfi.pro` redirecting to 
 
 A change moves one way: `local work > dev > main`, through a pull request with a recorded human approval. Never push directly to `main`.
 
-**Only `main` is deployed.** `vercel.json` sets `git.deploymentEnabled` to `false` for `dev`, so a push to `dev` builds nothing and publishes nothing. Work is reviewed on the local server, and the first deployment a change gets is production.
+**Only `main` is deployed.** `vercel.json` sets `git.deploymentEnabled` to `false` for every branch except `main`, so a push to `dev` or to any other branch builds nothing and publishes nothing. Work is reviewed on the local server, and the first deployment a change gets is production.
 
 ## What Is Already in the Repository
 
@@ -37,7 +37,7 @@ A change moves one way: `local work > dev > main`, through a pull request with a
 | `src/proxy.ts` | The crawler gate, then the host rule: on the studio host only the Studio is served, and on every other host `/studio` is a 307 to it. `next dev` serves everything in place |
 | `src/lib/studio-host.ts` | The Studio's address and the host rule, with no dependency of its own |
 | `src/app/studio/[[...index]]/` | The Studio page, which mounts the Studio only on the studio origin |
-| `src/app/robots.ts` | `robots.txt`, with `/api/` and `/studio` disallowed |
+| `src/app/robots.ts` | `robots.txt`, with `/api/` and `/studio` disallowed, and everything disallowed on the studio host |
 | `supabase/schema.sql` | The visitor counters and the rate limiter. Run it again in Supabase after any change to it, and before deploying code that uses the change |
 | `tests/` | `npm test`, which checks the host rule. Run it before a merge |
 | `.env.example` | Every variable name. Its values are never committed |
@@ -112,7 +112,7 @@ Delete any existing `A`, `AAAA`, or `CNAME` record on those two hosts first, bec
 
 ### 6. Environment variables
 
-Under **Settings > Environment Variables**, or with `vercel env add <NAME> production`, make these changes for **Production**. `dev` is not deployed, so there is no preview environment to fill. What each new variable holds, and where its value comes from, is in `.env.example`. A value is never written into a document, per [[env.rules.md]].
+Under **Settings > Environment Variables**, or with `vercel env add <NAME> --environment production`, make these changes for **Production**. The CLI then asks for a type: Secret for a secret, Config for the rest. `dev` is not deployed, so there is no preview environment to fill. What each new variable holds, and where its value comes from, is in `.env.example`. A value is never written into a document, and the full variable list is in [[README.md]].
 
 **Add these first, before the merge.** The old site ignores names it does not read, so adding them changes nothing it does.
 

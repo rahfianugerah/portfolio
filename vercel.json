@@ -6,10 +6,7 @@
   "outputDirectory": ".next",
   "regions": ["sin1"],
   "git": {
-    "deploymentEnabled": {
-      "main": true,
-      "dev": false
-    }
+    "deploymentEnabled": { "**": false, "main": true }
   },
   "github": {
     "silent": true,

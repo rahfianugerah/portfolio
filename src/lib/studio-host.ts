@@ -1,12 +1,12 @@
-/**
- * Where the Sanity Studio runs, and which requests may reach it. Imports nothing, so the proxy,
- * the Studio page and a plain `node --test` run all load it as it is.
- */
+/** Where the Sanity Studio runs and which requests may reach it; imports nothing, so `node --test` loads it as is. */
 
 /** The Studio's own origin. Its sign-in token sits in this origin's storage, so no site page may be served from it. */
 export const STUDIO_URL = "https://studio.rahfi.pro";
 
 const STUDIO_HOST = new URL(STUDIO_URL).host;
+
+/** True under `next dev`, which serves every path in place; a deployment on Vercel never is. */
+export const LOCAL_DEV = process.env.NODE_ENV === "development" && !process.env.VERCEL;
 
 /** The two request headers that name the host the browser typed, as they arrived. */
 export type HostSignals = { host: string | null; forwardedHost: string | null };
@@ -20,8 +20,8 @@ function normalizeHost(signal: string): string {
   return signal.trim().toLowerCase().replace(/:\d*$/, "").replace(/\.$/, "");
 }
 
-// A signal naming the Studio makes the request a Studio request even if another says otherwise.
-function namesStudio({ host, forwardedHost }: HostSignals): boolean {
+/** Whether a request is for the Studio's host; one signal naming it is enough, whatever another says. */
+export function namesStudio({ host, forwardedHost }: HostSignals): boolean {
   const signals = [host, ...(forwardedHost?.split(",") ?? [])];
   return signals.some((signal) => signal !== null && normalizeHost(signal) === STUDIO_HOST);
 }
@@ -35,9 +35,8 @@ export function studioLocation(pathname: string, search: string): URL {
 }
 
 /**
- * What the proxy does with a request. With `dev` true every path passes. On the Studio's host
- * only /studio (and the root, which leads there) is served; on any other host /studio is sent
- * to the Studio's host and everything else passes.
+ * What the proxy does with a request: every path passes under `dev`. The Studio's host serves only
+ * /studio and the root, which leads there; any other host sends /studio to it and passes the rest.
  */
 export function studioRoute(
   signals: HostSignals,

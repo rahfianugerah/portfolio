@@ -72,7 +72,7 @@ Checkable after the change:
 - **Every additional font must have its licence confirmed before it ships**, with the terms recorded, in the same way this one was.
 - **The embedded CMS studio renders its own interface** and cannot be brought into the design language.
 - **Accessibility is not a place to economize.** Contrast, focus visibility, touch target size, and reduced-motion handling are requirements, not preferences.
-- The house design standard in the standards vault is deliberately not applied to this change, at the owner's direction. The consulting site's language is the reference instead. This is a known divergence from `uix.component.md`, recorded here so it is a decision rather than a drift.
+- The visual design follows the consulting site's language, at the owner's direction, so both sites read as one practice.
 
 ## Data
 
@@ -191,18 +191,18 @@ The first version of this phase answered the content half by building a second C
 
 ## Constraints
 
-- **One identity source and one identity key.** Supabase Auth, keyed on its stable user UUID rather than the email address, which can change. No bespoke user or password table, per `auth.rules.md`.
+- **One identity source and one identity key.** Supabase Auth, keyed on its stable user UUID rather than the email address, which can change. No bespoke user or password table.
 - **The browser holds an `HttpOnly` cookie and nothing else.** No token in `localStorage` or `sessionStorage`, which would expose it to any XSS on the page.
 - **Every `/admin` route requires authentication.** There are no open CMS routes.
 - **The Sanity read client never carries a token.** It is imported by modules that reach the browser bundle. The write token lives in a separate client used by one server route.
 - **Migrations are forward-only and additive.** Add a column, backfill, and drop in a later migration, never in the same one. A migration that fails aborts the deploy.
-- **`main` is the first place a migration runs.** There is no staging branch to rehearse against, which is the cost accepted in the branching deviation recorded in `README.md`. What is pending is read before the merge.
+- **`main` is the first place a migration runs.** There is no staging branch to rehearse against, a cost the owner accepted. What is pending is read before the merge.
 
-### Where this departs from the media standard
+### Photographs are served without authentication
 
-`media.rules.md` requires an uploaded file to be served only through an authenticated endpoint. A portfolio's photographs are public by definition, so serving them behind authentication would mean no visitor could see them.
+Photographs are public and are served from the CDN without authentication, because a portfolio's photographs are for every visitor and serving them behind authentication would mean no visitor could see them.
 
-They are Sanity assets on Sanity's CDN: server-generated names that cannot be guessed, no directory listing, and nothing executable. The intent of the rule holds; only the read path differs, and it differs because the files genuinely are public.
+They are Sanity assets on Sanity's CDN: server-generated names that cannot be guessed, no directory listing, and nothing executable. The files are public by intent, so the read path needs no authentication.
 
 ## Data
 
@@ -242,7 +242,7 @@ The owner chose a private studio of their own, a FastAPI backend behind both sit
 - **One store feeds both sites.** `rahfi.pro` and `consulting.rahfi.pro` read the same content, so a change made once shows on both.
 - **Crawlers that identify themselves as AI collectors or scraping tools are refused.** Search engines and link previews are not, because the sites are meant to be found and shared.
 - **Neither site has an icon.** No favicon is served, and a browser is told not to ask for one.
-- **No environment file is read, printed, or copied** by any tool or agent, per `env.rules.md`.
+- **No environment file is read, printed, or copied** by any tool or agent.
 
 # PRD Phase 5: One Cloud Behind Both Sites
 
@@ -321,7 +321,7 @@ Once this exists:
 - **The site reads the published perspective only, with no token.** A draft cannot reach a page, and the read client holds no secret. Neither the site nor the import script holds a write token: the import is written by the Sanity CLI the owner signs in to, from a shell.
 - **The Supabase `anon` key is a secret held on the server.** It is read on the server only, the browser never receives it, and row-level security and the rate-limit function decide what it may do if it leaks. The limiter stores a SHA-256 digest of a visitor's address, never the address.
 - **The import overwrites `production`, after a backup export.** The project's `production` dataset holds documents of September 2026 under the same type names in an older shape, so the owner exports it first, and the import with `--replace` overwrites every document with the same id and creates the rest. Both sites keep reading `production`.
-- **No environment file is read, printed, or copied** by any tool or agent, per [[env.rules.md]].
+- **No environment file is read, printed, or copied** by any tool or agent, as [[AGENTS.md]] sets out.
 - **Both repositories change:** the portfolio, for the Studio, the schema, and the route handlers, and the consulting site, for its own reads and its assistant, against the shared contract.
 
 ## Data

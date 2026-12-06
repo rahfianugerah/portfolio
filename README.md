@@ -100,7 +100,7 @@ The route handlers the pages call, all on this site:
 
 ## Configuration
 
-Every variable the project reads. Names only, never a real value; see [[env.rules.md]]. Set them in `.env.local` and, for production, in Vercel. A route whose variable is missing answers 503 with a sentence rather than failing the build.
+Every variable the project reads. Names only, never a real value. Set them in `.env.local` and, for production, in Vercel. [[AGENTS.md]] sets out how agents handle them. A route whose variable is missing answers 503 with a sentence rather than failing the build.
 
 | Variable | Required | Secret | Description |
 | :- | :- | :- | :- |
@@ -114,7 +114,7 @@ Every variable the project reads. Names only, never a real value; see [[env.rule
 | `SMTP_USER`, `SMTP_PASSWORD` | For contact | `SMTP_PASSWORD` | The account the contact mail is sent from, and its password. For Gmail, an app password |
 | `SMTP_HOST`, `SMTP_PORT` | No | No | The mail server and its STARTTLS port. Defaults `smtp.gmail.com` and `587` |
 | `CONTACT_TO` | No | No | Where contact messages arrive. Default `SMTP_USER` |
-| `RECAPTCHA_SITE_KEY` | No | No | Read on the server and handed to the contact page. Without it the form keeps its honeypot and its rate limit |
+| `RECAPTCHA_SITE_KEY` | No | No | Read on the server and handed to the contact page. Without it the form keeps its honeypot and its rate limit. Register the production key pair for `rahfi.pro` only. Register a separate pair for `localhost` and put it in `.env.local`, so the production key never accepts a token from a local machine |
 | `RECAPTCHA_SECRET_KEY` | No | Yes | Verifies the form's token. Without it the check is skipped. With it set, `RECAPTCHA_SITE_KEY` has to be set too, because a request with no token is refused |
 | `GITHUB_TOKEN` | For the GitHub card | Yes | A token with no scopes, to lift GitHub's rate limit |
 
@@ -223,7 +223,7 @@ src/
   sanity/                   # The schema, one file of fields and one of the nineteen types
   app/
     layout.tsx              # Fonts and metadata
-    robots.ts               # robots.txt, with /api/ and /studio disallowed
+    robots.ts               # robots.txt, with /api/ and /studio disallowed, and everything on the studio host
     studio/[[...index]]/    # The embedded Studio, outside the site's shell, mounted only on its own origin
     (site)/                 # Home, project, blog, contact, experience, chat
     api/                    # content, blog, assistant, contact, analytics, github

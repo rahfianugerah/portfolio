@@ -14,7 +14,7 @@ A personal portfolio, blog, and AI assistant at `rahfi.pro`.
 
 Never read the whole vault to answer a question about this code. Read this file, then `PRD.md` for intent, then `README.md`, then the specific rule you need.
 
-The rules this project deviates from are named in `PRD.md` and `README.md`, each with its reason. A deviation recorded there is a decision, not a gap to close.
+The rules this project deviates from are recorded as decision notes in the agentic memory, each with its reason. A deviation recorded there is a decision, not a gap to close.
 
 ## Before You Change Anything Here
 
