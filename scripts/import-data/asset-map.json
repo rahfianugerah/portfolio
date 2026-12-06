@@ -1,0 +1,295 @@
+[
+  {
+    "file": "rahfipro.png",
+    "documentId": "project-rahfi-pro",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "aegis-project.png",
+    "documentId": "project-aegis-ai-engine-for-grounded-inspection-system-accenture-use-case",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "SATRIA.png",
+    "documentId": "project-satria-system-for-analyzing-total-risk-of-agent-group-sistem-analisis-terpadu-ri",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "SATRIA Prototype.png",
+    "documentId": "project-satria-system-for-analyzing-total-risk-of-agent-group-sistem-analisis-terpadu-ri-2",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "hanacaraka-project.png",
+    "documentId": "project-stacked-pretrained-models-pipeline-for-javanese-scripts-aksara-jawa-handwritten",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "hybrid-cnn-vit-project.png",
+    "documentId": "project-hybrid-cnn-vision-transformer-vit-model-for-enhanced-image-classification",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "unified-convnext-pipeline-project.png",
+    "documentId": "project-unified-convnext-pipeline-for-image-classification-object-detection-and-ocr",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "The Assistant.png",
+    "documentId": "project-the-assistant-gemma-3-4b-powered-chatbot-assistant",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "Codepilot.png",
+    "documentId": "project-codepilot",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "mlops-heart-failure-project.png",
+    "documentId": "project-an-mlops-approach-for-heart-failure-prediction-using-mlp-and-bayesian-optimizati",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "Research Model.png",
+    "documentId": "project-optimizing-stroke-risk-prediction-using-artificial-neural-networks-with-feature",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "Asah Project.png",
+    "documentId": "project-asah-course-submissions-code-resources-and-docs",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "intrain-ai-project.png",
+    "documentId": "project-intrain-ai-mobile-ai-powered-application-for-interview-preparation-and-upskillin",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "eztrip-project.png",
+    "documentId": "project-eztrip-ai-powered-travel-companion-automatic-itinerary-planner",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "Bangkit.png",
+    "documentId": "project-bangkit-academy-2024-batch-2-course-submissions-code-resources-and-docs",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "dicoding-project.png",
+    "documentId": "project-dicoding-ml-engineer-path-course-submissions-code-resources-and-docs",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "dotfiles.png",
+    "documentId": "project-dotfiles",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "commitwave-project.png",
+    "documentId": "project-commit-wave",
+    "type": "project",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "AMN.png",
+    "documentId": "organization-pt-arsa-muda-nawasena",
+    "type": "organization",
+    "field": "logo",
+    "upload": true
+  },
+  {
+    "file": "SIC.jpg",
+    "documentId": "organization-samsung-innovation-campus-batch-6",
+    "type": "organization",
+    "field": "logo",
+    "upload": true
+  },
+  {
+    "file": "ic32024-achivement.png",
+    "documentId": "achievement-4th-place-best-chatbot-top-10-finalist-indonesia-chatbot-championship-challenge",
+    "type": "achievement",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "pin2025-achievement.jpg",
+    "documentId": "achievement-gold-medalist-national-innovation-exhibition-pekan-inovasi-nasional-2025",
+    "type": "achievement",
+    "field": "image",
+    "upload": true
+  },
+  {
+    "file": "Asah.png",
+    "documentId": "organization-asah-led-by-dicoding-in-association-with-accenture",
+    "type": "organization",
+    "field": "logo",
+    "upload": false,
+    "exportFile": "images/1037abca1e5870bb3aeebf387fca27873adcbe5b-300x300.png"
+  },
+  {
+    "file": "Bangkit.jpg",
+    "documentId": "organization-bangkit-academy-2024-batch-2-bangkit-led-by-google-goto-and-traveloka",
+    "type": "organization",
+    "field": "logo",
+    "upload": false,
+    "exportFile": "images/4faae56c451f2a88acf7340e25d8a69632bbf199-200x200.jpg"
+  },
+  {
+    "file": "Dicoding.jpeg",
+    "documentId": "organization-dicoding-indonesia",
+    "type": "organization",
+    "field": "logo",
+    "upload": false,
+    "exportFile": "images/0b568d04217b5f5b83c842f90d1f367d04acf2a8-400x400.jpg"
+  },
+  {
+    "file": "Digital Talent Scholarship.jpg",
+    "documentId": "organization-digital-talent-scholarship",
+    "type": "organization",
+    "field": "logo",
+    "upload": false,
+    "exportFile": "images/001d0aff11a95552743b94b6ae5c997bfef934c2-200x200.jpg"
+  },
+  {
+    "file": "GDSC.jpg",
+    "documentId": "organization-google-developer-student-club-mercu-buana-university",
+    "type": "organization",
+    "field": "logo",
+    "upload": false,
+    "exportFile": "images/ed3e2a05020d4f2e2490d99a19fad6e86c3f6826-200x200.jpg"
+  },
+  {
+    "file": "Laboratory Assistant.jpg",
+    "documentId": "organization-computer-laboratory-assistant-faculty-of-computer-science-mercu-buana",
+    "type": "organization",
+    "field": "logo",
+    "upload": false,
+    "exportFile": "images/523609c779fbf26ffffc84c56f145bc00f43eb4b-200x200.jpg"
+  },
+  {
+    "file": "UMB.jpg",
+    "documentId": "organization-mercu-buana-university",
+    "type": "organization",
+    "field": "logo",
+    "upload": false,
+    "exportFile": "images/fe9364ea76659918898ee17a0d75a4741cc91a0c-500x500.jpg"
+  },
+  {
+    "file": "GEMASTIK.jpeg",
+    "documentId": "moment-gemastik-1",
+    "type": "moment",
+    "field": "image",
+    "upload": false,
+    "exportFile": "images/c96ee5976a39e7766b29a874546e6c44c37951ef-720x1280.jpg"
+  },
+  {
+    "file": "Hackathon.jpg",
+    "documentId": "moment-at-a-hackathon-3",
+    "type": "moment",
+    "field": "image",
+    "upload": false,
+    "exportFile": "images/57240f52c0d982dbdacefd37064ca65eb610f3f6-960x1280.jpg"
+  },
+  {
+    "file": "At Google Office.jpeg",
+    "documentId": "moment-at-google-0",
+    "type": "moment",
+    "field": "image",
+    "upload": false,
+    "exportFile": "images/9b8b7dc7a2ac368e751515b25d8c0fbc85ae073a-960x1280.jpg"
+  },
+  {
+    "file": "At Google Office with Team.jpeg",
+    "documentId": "moment-at-google-again-2",
+    "type": "moment",
+    "field": "image",
+    "upload": false,
+    "exportFile": "images/562d839ebb064b75fad266ff84d872d33d167fab-960x869.jpg"
+  },
+  {
+    "file": "Jensen Huang.jpg",
+    "documentId": "quote-jensen-huang",
+    "type": "quote",
+    "field": "image",
+    "upload": false,
+    "exportFile": "images/77b36599c7bafe4ce2b1695b739afbcc147c1eba-2048x1365.jpg"
+  },
+  {
+    "file": "Steve Jobs.jpg",
+    "documentId": "quote-steve-jobs",
+    "type": "quote",
+    "field": "image",
+    "upload": false,
+    "exportFile": "images/24ff84619cb37b32f0ae0c52103b14c41c1fb02e-706x644.jpg"
+  },
+  {
+    "file": "Linus Torvalds.jpg",
+    "documentId": "quote-linus-torvalds",
+    "type": "quote",
+    "field": "image",
+    "upload": false,
+    "exportFile": "images/98cef688a2f6b725b38beab4dc40684385d4adda-2346x2346.jpg"
+  },
+  {
+    "file": "dealls-platform.jpg",
+    "documentId": "hirePlatform-dealls",
+    "type": "hirePlatform",
+    "field": "logo",
+    "upload": true
+  },
+  {
+    "file": "Glints.jpg",
+    "documentId": "hirePlatform-glints",
+    "type": "hirePlatform",
+    "field": "logo",
+    "upload": true
+  },
+  {
+    "file": "Jobstreet.png",
+    "documentId": "hirePlatform-jobstreet",
+    "type": "hirePlatform",
+    "field": "logo",
+    "upload": true
+  },
+  {
+    "file": "github.png",
+    "documentId": null,
+    "upload": false,
+    "leftOut": "no document or field in the schema uses it"
+  }
+]

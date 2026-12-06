@@ -1,0 +1,76 @@
+{
+  "changes": [
+    {
+      "op": "create",
+      "documentId": "organization-maharum-group",
+      "type": "organization",
+      "fields": {
+        "name": "Maharum Group"
+      }
+    },
+    {
+      "op": "create",
+      "documentId": "role-work-maharum-group-ai-ml-engineer",
+      "type": "role",
+      "fields": {
+        "kind": "work",
+        "organization": {
+          "_type": "reference",
+          "_ref": "organization-maharum-group"
+        },
+        "title": "AI/ML Engineer",
+        "location": "Jakarta, Indonesia",
+        "start": "Jul 2026",
+        "badges": [
+          "Generative AI",
+          "RAG",
+          "LLM",
+          "Automation"
+        ],
+        "description": [
+          "Consolidated 2 fragmented AI platforms into MAIA, a company-wide assistant open to every employee across 5+ internal applications, with board-only capabilities gated by role.",
+          "Halved answer latency and cut token cost per query by 30% by re-engineering MAIA's retrieval on Cognee, indexing every internal application's documentation so each answer loads only the evidence it needs.",
+          "Eliminated hours of manual reporting every week by building scheduled n8n pipelines that extract, analyze, and deliver operational data across 5+ applications end to end.",
+          "Enforced board-level confidentiality across 150+ AI-reachable endpoints through a single retrieval filter, keeping restricted records out of model context with zero exceptions."
+        ],
+        "sortOrder": -2
+      }
+    },
+    {
+      "op": "create",
+      "documentId": "role-work-maharum-group-cloud-data-engineer",
+      "type": "role",
+      "fields": {
+        "kind": "work",
+        "organization": {
+          "_type": "reference",
+          "_ref": "organization-maharum-group"
+        },
+        "title": "Cloud & Data Engineer",
+        "location": "Jakarta, Indonesia",
+        "start": "Jul 2026",
+        "badges": [
+          "Founding Engineer",
+          "Google Cloud",
+          "Data Migration",
+          "ERP"
+        ],
+        "description": [
+          "Migrated 9+ years of financial records out of Mekari Jurnal into our in-house ERP with 100% month-by-month reconciliation, ending all third-party accounting dependence.",
+          "Built Maharum's entire Google Cloud estate from zero as the founding engineer, now serving 5+ applications across 2 environments on Cloud Run, Cloud SQL, Secret Manager, and Cloud Build.",
+          "Moved the ERP database of 140+ tables off AWS into Cloud SQL with zero data loss, by running the transfer as one row-count verified transaction.",
+          "Reduced an 11-minute production outage window to a 5-second bounded failure by enforcing a lock timeout on every pooled database connection."
+        ],
+        "sortOrder": -1
+      }
+    },
+    {
+      "op": "set",
+      "documentId": "pageMeta-home",
+      "type": "pageMeta",
+      "fields": {
+        "description": "AI/ML Engineer"
+      }
+    }
+  ]
+}
