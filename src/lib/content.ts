@@ -1,15 +1,16 @@
-import { readPublished } from "@/lib/published";
+import { readDocuments, type Row } from "@/lib/sanity-read";
 
 /**
- * Every piece of content the site renders, read from the documents table.
+ * Every piece of content the site renders, read from the published documents in Sanity.
  *
- * It lived in src/data/resume.tsx once, then in Sanity. It is edited in /studio now, and this
- * file is still the only thing that reads it: every page and every widget goes through here,
- * which is why the store could change twice without a page noticing.
+ * It lived in src/data/resume.tsx once, then in Sanity, then in a database behind a backend.
+ * It is edited in /studio, and this file is still the only thing that reads it: every page and
+ * every widget goes through here, which is why the store could change three times without a
+ * page noticing.
  *
  * There is no fallback, and that is deliberate. A fallback would be a second copy of the
- * content in the repository. An unreachable database renders an empty section, and the
- * console says why.
+ * content in the repository. An unreachable Sanity renders an empty section, and the console
+ * says why.
  */
 
 /** Which component the renderer draws. The label beside it is free text. */
@@ -139,11 +140,8 @@ export type Certificate = {
   externalUrl: string | null;
 };
 
-/** A row as the backend returns it. `data` is whatever the studio saved for that type. */
-type Row = { id: string; data: Record<string, unknown>; sort_order: number };
-
-async function documents(type: string): Promise<Row[]> {
-  return (await readPublished<Row[]>(`documents?type=${type}`)) ?? [];
+function documents(type: string): Promise<Row[]> {
+  return readDocuments([type]);
 }
 
 // The studio saves what was typed, so a field can be missing or empty. These three read one

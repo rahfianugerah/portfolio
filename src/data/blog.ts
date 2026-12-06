@@ -1,10 +1,10 @@
-import { readPublished } from "@/lib/published";
+import { readPost, readPosts, type PostRow } from "@/lib/sanity-read";
 
 /**
- * Posts, read from the posts table. Each is Markdown, written or dropped into /studio.
+ * Posts, read from Sanity. Each is Markdown, written in /studio.
  *
- * Only a published post can be read here: the backend reads with the anon key, whose row-level
- * policy filters on it, so a draft is not something this file could return even by mistake.
+ * Only a published post can be read here: the read uses the published perspective with no
+ * token, so a draft is not something this file could return even by mistake.
  */
 
 // Emoji, and the joiners and variation selectors that dress them, are stripped from every post
@@ -14,15 +14,6 @@ const EMOJI = /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}️‍]/gu;
 
 const withoutEmoji = (value: string): string =>
   value.replace(EMOJI, "").replace(/[ \t]{2,}/g, " ").trim();
-
-type PostRow = {
-  slug: string;
-  title: string;
-  summary: string | null;
-  cover_url: string | null;
-  published_at: string | null;
-  body_md?: string;
-};
 
 export type PostMetadata = {
   title: string;
@@ -51,12 +42,12 @@ function toSummary(row: PostRow): PostSummary {
 
 /** Every published post, newest first, without its body. */
 export async function getBlogPosts(): Promise<PostSummary[]> {
-  return ((await readPublished<PostRow[]>("posts")) ?? []).map(toSummary);
+  return (await readPosts()).map(toSummary);
 }
 
 /** One published post by its slug, with its Markdown. Null when there is none. */
 export async function getPost(slug: string): Promise<Post | null> {
-  const row = await readPublished<PostRow>(`posts/${encodeURIComponent(slug)}`);
+  const row = await readPost(slug);
   if (!row) return null;
 
   // Only the emoji go. Collapsing whitespace across a whole body would flatten the
