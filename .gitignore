@@ -32,6 +32,9 @@ yarn-error.log*
 # counter data
 /data/
 
+# the content import the owner generates, which holds the old addresses
+/sanity-import/
+
 # vercel
 .vercel
 
