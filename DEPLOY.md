@@ -26,7 +26,7 @@ Target domains: **`rahfi.pro`** (the apex), with `www.rahfi.pro` redirecting to 
 
 A change moves one way: `local work > dev > main`, through a pull request with a recorded human approval. Never push directly to `main`.
 
-**Only `main` is deployed.** `vercel.json` sets `git.deploymentEnabled` to `false` for `dev`, so a push to `dev` builds nothing and publishes nothing. Work is reviewed on the local server, and the first deployment a change gets is production.
+**Only `main` is deployed.** `vercel.json` sets `git.deploymentEnabled` to `false` for every branch except `main`, so a push to `dev` or to any other branch builds nothing and publishes nothing. Work is reviewed on the local server, and the first deployment a change gets is production.
 
 ## What Is Already in the Repository
 
