@@ -3,7 +3,7 @@
 > [!important]
 > This guide deploys the site only, by hand, on the Vercel project that already serves `rahfi.pro`. Vercel runs the Next application from `main`, so there is no container to build and no server to keep alive between requests. The site holds no server of its own: content lives in Sanity, visitor counts and the rate limiter in Supabase, and everything else is a route handler in this project. The Sanity Studio is served by the same project from its own host, `studio.rahfi.pro`, so that no script on the site can reach the editor's sign-in. The steps are in `README.md` and the intent in `PRD.md`.
 
-**This is a switch, not a first deployment.** The project is live today and serves the old `main` branch: a Sanity Studio at `rahfi.pro/studio` on the old `production` dataset, Supabase for visitor counts, and `check_chat_rate_limit` for its chatbot. Merging this work into `main` replaces that site and moves the Studio to its own host, so the new variables, the new dataset, the new SQL, and the new domain go in first, and the old ones come out last. The order is the Cutover section.
+**This is a switch, not a first deployment.** Both `main` branches were merged on 2026-12-06, so the live site already runs this code, while `production` still holds the documents of September 2026 in an older shape and the Studio has no host of its own yet. The Cutover section finishes the move in order: the SQL, the content import into `production`, the new variables, the new domain, and a redeploy, with the old variables coming out last.
 
 Target domains: **`rahfi.pro`** (the apex), with `www.rahfi.pro` redirecting to it, both already pointing at this project, and **`studio.rahfi.pro`**, added to the same project by the Cutover. The consulting site is a Vercel project of its own at `consulting.rahfi.pro`, and reads the same Sanity project.
 
@@ -67,8 +67,8 @@ Choose the scope, then select the existing project for `rahfi.pro`. This writes 
 
 ### 3. The Sanity project
 
-1. Use the project the live site already reads, from [sanity.io/manage](https://www.sanity.io/manage), and keep its id. Its `production` dataset holds the old documents and stays untouched.
-2. Create the dataset and fill it from the Sanity export, per the Data section of `README.md`. The dataset has to be public, because the site reads without a token, and it is never `production`.
+1. Use the project the live site already reads, from [sanity.io/manage](https://www.sanity.io/manage), and keep its id. Its `production` dataset is the one both sites read and the import fills, after a backup export.
+2. Back up `production` and fill it from the Sanity export, per the Data section of `README.md`. The dataset has to be public, because the site reads without a token.
 3. Under **API > CORS origins**, add these. Tick **Allow credentials** for the Studio's origin only:
 
 | Origin | Allow credentials | When |
@@ -76,7 +76,7 @@ Choose the scope, then select the existing project for `rahfi.pro`. This writes 
 | `https://studio.rahfi.pro` | Yes | Always. It is the only credentialed origin that stays |
 | `https://consulting.rahfi.pro` | No | Only if a browser on the consulting site ever calls Sanity. Today none does, per the consulting site's `DEPLOY.md` |
 | `http://localhost:3000` | Yes | Only while you work on the Studio locally |
-| `https://rahfi.pro` | Yes | Only until Cutover step 11, because the old Studio and a rollback need it |
+| `https://rahfi.pro` | Yes | Only until Cutover step 9, because a rollback needs it |
 
 **The end state is exactly one credentialed origin, `https://studio.rahfi.pro`**: no wildcard, no `http://localhost:3333`, and `http://localhost:3000` only while you work. Remove `http://localhost:3000` when you finish: every project served on that port shares the browser's storage, so a leftover origin lets another local project reach the Studio's session. A credentialed origin may act as any signed-in editor, which is why the list stays short.
 
@@ -130,12 +130,12 @@ Under **Settings > Environment Variables**, or with `vercel env add <NAME> produ
 | `CONTACT_TO` | No | Default `SMTP_USER` |
 | `RECAPTCHA_SITE_KEY` | No | The value of the old `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`. Read on the server and handed to the contact page. Set it whenever `RECAPTCHA_SECRET_KEY` is set |
 
-**Change these two** when the new dataset exists, in the same step as the merge:
+**Leave these two as they are.** The import fills `production`, so the dataset name does not change:
 
-| Variable | Change |
+| Variable | Value |
 | :- | :- |
-| `NEXT_PUBLIC_SANITY_DATASET` | From the old `production` to the new dataset, `content` in the README |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Unchanged: the same project. Both ids are read at build time as well, so the next build picks up a change to either. In the Cutover that build is step 8 |
+| `NEXT_PUBLIC_SANITY_DATASET` | Stays `production` |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Unchanged: the same project. Both ids are read at build time as well, so the next build picks up a change to either. In the Cutover that build is step 7 |
 
 **Keep these**, which the new site reads under the same names: `RECAPTCHA_SECRET_KEY` and `GITHUB_TOKEN`.
 
@@ -159,24 +159,22 @@ Under **Firewall**, **Rules**, **Bot Management**, set **Bot Protection** to **C
 
 ## Cutover
 
-The owner's steps, in this order, with the content and the Supabase steps among them. Every step before step 8 leaves `rahfi.pro/studio` working. From step 8 the Studio is `https://studio.rahfi.pro/studio`.
+Both `main` branches were merged on 2026-12-06 before these steps, so the live builds ran before the import and before the new variables, and `rahfi.pro/studio` already answers a 307 to `https://studio.rahfi.pro/studio`, which does not exist until step 5. The owner's steps, in this order, with the content and the Supabase steps among them:
 
-1. **Supabase: run `supabase/schema.sql`** in the live project, per step 4. The old site keeps working, and the new contact form needs the file to have run.
-2. **Sanity: create the new dataset and import**, per steps 1 to 5 of the Data section of `README.md`. Steps 3 and 8 here replace its step 6. The dataset is new, never `production`, and the import carries no `--replace`.
-3. **Vercel: set the site's variables in Production**, per step 6. Add the new ones, change `NEXT_PUBLIC_SANITY_DATASET`, and do not delete the old ones yet. Do not redeploy: the merge in step 8 is the build that reads the new dataset.
+1. **Supabase: run `supabase/schema.sql`** in the live project, per step 4. The new contact form needs the file to have run.
+2. **Sanity: back up `production` and import into it**, per steps 1 to 9 of the Data section of `README.md`. Steps 7 and 8 here replace its step 10. The import carries `--replace`, so the backup export of its step 2 is the way back.
+3. **Vercel, portfolio, Production: add the new variables**, per step 6. `NEXT_PUBLIC_SANITY_DATASET` stays `production`, and the old variables stay for now.
 4. **Vercel: add the `studio.rahfi.pro` domain** to the portfolio project, for **Production only** and never a Git branch, per step 5. Copy the `CNAME` target Vercel shows.
 5. **Spaceship: add the `CNAME` `studio`** with that target. Wait for **Valid Configuration** and the certificate.
-6. **Sanity CORS: add `https://studio.rahfi.pro` with Allow credentials**, per step 3, and keep `https://rahfi.pro` for now.
-7. **Sign out at `rahfi.pro/studio`** in every browser profile and on every device that ever signed in there. This is the last time that address renders the Studio, and its sign-in token sits in that origin's storage.
-8. **Deploy by merging `dev` into `main`.** The new site builds and replaces the old one, and `rahfi.pro/studio` becomes a 307.
-9. **Run the checks** in Verification After a Deployment, which include the studio host checks and the security checks. If one fails, promote the previous deployment, per Rollback.
-10. **Consulting: set its variables** in the consulting Vercel project, for Production, per step 3 of its `DEPLOY.md`, with `NEXT_PUBLIC_SANITY_DATASET` set to the new dataset, without a redeploy. Then merge the consulting `dev` into `main`, which is its build, and run its Verification After a Deployment. `https://consulting.rahfi.pro/studio/posts` lands on `https://studio.rahfi.pro/studio/posts`.
-11. **In the same session, delete `https://rahfi.pro` from Sanity CORS.** The site reads Sanity on the server only, so it needs no origin of its own. Re-add it only if the previous deployment is promoted, which brings the Studio back to that address.
-12. **Clear `rahfi.pro` site data in every browser profile and on every device that signed in at `rahfi.pro/studio`**, which removes any leftover `__studio_auth_token_<projectId>` key. Until sign-out is confirmed to revoke the token, any copy not cleared counts as live.
+6. **Sanity CORS: add `https://studio.rahfi.pro` with Allow credentials**, per step 3: `npx sanity cors add https://studio.rahfi.pro --credentials`.
+7. **Redeploy the portfolio's latest production deployment once**, under **Deployments**, the latest, **Redeploy**, because its static pages were built before the import and the variables. Then run the checks in Verification After a Deployment, which include the studio host checks and the security checks. If one fails, promote the previous deployment, per Rollback.
+8. **Consulting: set its variables** in the consulting Vercel project, for Production, per step 3 of its `DEPLOY.md`, with `NEXT_PUBLIC_SANITY_DATASET` at `production`. Redeploy its latest production deployment once, and run its Verification After a Deployment. `https://consulting.rahfi.pro/studio/posts` lands on `https://studio.rahfi.pro/studio/posts`.
+9. **In the same session, delete `https://rahfi.pro` from Sanity CORS**: `npx sanity cors delete https://rahfi.pro`. The site reads Sanity on the server only, so it needs no origin of its own. Re-add it only with a rollback to the old site, which brings the Studio back to that address.
+10. **Clear `rahfi.pro` site data in every browser profile and on every device that ever signed in at `rahfi.pro/studio`**, which removes any leftover `__studio_auth_token_<projectId>` key. Until sign-out is confirmed to revoke the token, any copy not cleared counts as live.
 
-**Step 3 has to come before step 8.** Static pages are rendered during the build, so a build that runs before the new dataset is named ships every page empty, and the project has to be deployed again after it is set.
+**A redeploy after the import and the variables is what makes the pages show content.** Static pages are rendered during the build, so a build that ran before them shipped every page empty.
 
-**After step 12**, once the deployment is confirmed working, delete the old variables listed in step 6. Remove `chat_requests` and `check_chat_rate_limit` from Supabase only after that, and only if the old site will not come back.
+**After step 10**, once both sites are confirmed working, delete the old variables listed in step 6. Remove `chat_requests` and `check_chat_rate_limit` from Supabase only after that, and only if the old site will not come back.
 
 ## Routine Deployment
 
@@ -236,7 +234,7 @@ Vercel keeps every deployment. In the dashboard, open **Deployments**, find the 
 To roll back in git as well, revert the merge commit on `main` through a pull request rather than force pushing. `main` is never force pushed.
 
 > [!warning]
-> A rollback of this project rolls back the site and nothing else. Promoting the previous deployment brings back the old site only while the old variables and the old `check_chat_rate_limit` still exist, which is why they are deleted last. It also brings the Studio back to `rahfi.pro/studio`, so `https://rahfi.pro` goes back into the CORS origins with credentials, and the `studio` `CNAME` and the `studio.rahfi.pro` Vercel domain are deleted together, because the old build serves every page on any host it is given. The Sanity dataset and the Supabase tables are shared across deployments, and with the consulting site: the content, the posts, the images, and the visitor counts stay as they are. A change to the schema in `src/sanity/schemaTypes/` takes effect in the Studio with the deployment, and documents already saved keep the fields they have.
+> A rollback of this project rolls back the site and nothing else. Promoting the previous deployment brings back the old site only while the old variables and the old `check_chat_rate_limit` still exist, which is why they are deleted last. It also brings the Studio back to `rahfi.pro/studio`, so `https://rahfi.pro` goes back into the CORS origins with credentials, and the `studio` `CNAME` and the `studio.rahfi.pro` Vercel domain are deleted together, because the old build serves every page on any host it is given. The import overwrote the old documents of `production`, so the previous deployment also needs them back: `npx sanity dataset import "$HOME/production-before-import.tar.gz" --dataset production --replace`, from the backup that step 2 of the Data section in `README.md` made. The restore brings back the 127 replaced and 3 deleted documents and leaves the 34 the import created (30 seeds, 3 resume creates, and `profile`), which the old site does not read. The Sanity dataset and the Supabase tables are shared across deployments, and with the consulting site: the content, the posts, the images, and the visitor counts stay as they are. A change to the schema in `src/sanity/schemaTypes/` takes effect in the Studio with the deployment, and documents already saved keep the fields they have.
 
 ## Known Gaps
 

@@ -44,7 +44,7 @@ git switch dev
 npm ci
 ```
 
-**3. The Sanity project.** Create a project at [sanity.io/manage](https://www.sanity.io/manage) and note its project id. The dataset is created in the Data section below. Then open the project's **API** tab, under **CORS origins**, and add these origins:
+**3. The Sanity project.** Create a project at [sanity.io/manage](https://www.sanity.io/manage) and note its project id. The `production` dataset is filled in the Data section below. Then open the project's **API** tab, under **CORS origins**, and add these origins:
 
 | Origin | Allow credentials | Why |
 | :- | :- | :- |
@@ -126,7 +126,7 @@ Content moves into Sanity once, with one script the owner runs on their own mach
 
 On top of the export, the script adds the resume edits of 2026-09-22 from `scripts/import-data/content-updates.json`, the 7 hire platforms and the consulting copy from `scripts/import-data/seed-documents.json`, and the images in `../portfolio-assets` that `scripts/import-data/asset-map.json` assigns to a document. `github.png` is left out because no document uses it. It removes the paragraphs the export repeats in some posts. **It refuses to write anything when one input is inconsistent**: it prints `Nothing was written.` and the reason, and leaves `--out` as it was.
 
-The project's `production` dataset still holds the documents of September 2026, in an older shape. Do not import into it: create a new, empty, public dataset instead. The commands below name it `content`.
+The import goes into the existing `production` dataset, the one both sites read, and **it overwrites**. `--replace` replaces every document that has the same id as one in the file (127 of the export's 130) and creates the 34 new ones: the seed documents, the resume edits, and the new `profile`. So the dataset is backed up first, in step 2, and the backup is the way back.
 
 1. Sign in to Sanity from this folder.
 
@@ -134,16 +134,16 @@ The project's `production` dataset still holds the documents of September 2026, 
 npx sanity login
 ```
 
-2. Create the empty public dataset. The site reads without a token, so it has to be public.
+2. Back up `production` first, and **stop unless the command prints `backup OK`**: nothing is overwritten before the backup is known to be whole. This archive is what the restore command in `DEPLOY.md` Rollback reads, so keep it until no rollback to the old documents is needed.
 
 ```bash
-npx sanity dataset create content --visibility public
+npx sanity dataset export production "$HOME/production-before-import.tar.gz" && echo "backup OK"
 ```
 
 3. Extract the export into a new folder outside both repositories. `tar` ships with Windows 10 and later. The archive holds one folder, `production-export-2026-09-06t15-37-25-026z`, with `data.ndjson`, `assets.json`, `images/`, and `files/` in it.
 
 ```bash
-mkdir "$HOME/sanity-reset-export"
+mkdir -p "$HOME/sanity-reset-export"
 tar -xzf ../portfolio-assets/sanity-backup/reset-organization.tar.gz -C "$HOME/sanity-reset-export"
 ```
 
@@ -156,13 +156,46 @@ node scripts/import-content.mjs --export "$HOME/sanity-reset-export/production-e
 
 **Import on the machine that built the file, with the extracted export still in place.** The image paths in the NDJSON are absolute `file://` addresses, and the Sanity CLI reads each one from disk while it uploads. On another machine, or after the export folder is deleted, the import fails on the first image.
 
-5. Read the summary, then import into the new dataset. **The dataset is named with `--dataset`, never `production`, and the command carries no `--replace`.** Without it the CLI creates each document and stops at an id that already exists, so a second run cannot overwrite what the Studio changed. **If the import fails halfway, running it again fails on the ids already written.** On a dataset that this guide just created, add `--missing` to the same command, which imports only the documents that are not there yet, or delete the dataset with `npx sanity dataset delete content` and redo steps 2 and 5. Never do either on `production`. The CLI still accepts the dataset as a second positional argument, and warns that it is deprecated.
+5. Check that nothing in `production` changed after the export of 2026-09-06 15:37 UTC that the import is built from. The query must print `[]`. Anything it lists was created or edited after 2026-09-06, so `--replace` would overwrite the edit or leave the document behind. Settle each one before importing: its current version is in the step 2 backup, so it can be re-applied in the Studio after the import, or deleted. Skip this check when repeating a half-failed import, because the first run's own documents would be listed.
 
 ```bash
-npx sanity dataset import sanity-import/content.ndjson --dataset content
+npx sanity documents query --dataset production --api-version v2021-06-07 "*[!(_id in path('_.**')) && _updatedAt > '2026-09-06T15:37:25Z']{_id, _type, _updatedAt}"
 ```
 
-6. Point the site at the new dataset: set `NEXT_PUBLIC_SANITY_DATASET=content` in `.env.local` and in Vercel, and the next deployment reads it. When switching the live site, set the Vercel value without redeploying: `DEPLOY.md` Cutover step 8 is that deployment. Open the Studio and check that every type holds what the summary counted.
+6. The site reads without a token, so `production` has to be public. **On a public dataset anyone can read every published document and list every asset with its URL and original filename**, including assets that only the replaced documents used. Drafts stay private. Review the assets first. The old site read `production` with no token, so it is most likely public already and this step changes nothing. If the second command prints `private`, run the third.
+
+```bash
+npx sanity documents query --dataset production --api-version v2021-06-07 "*[_type in ['sanity.imageAsset', 'sanity.fileAsset']]{originalFilename, url}"
+npx sanity dataset visibility get production
+npx sanity dataset visibility set production public
+```
+
+7. Read the summary, then import into `production`. **The command carries `--replace`**, so it overwrites each document that has the same id, and any edit made in the Studio to such a document is lost. **Running the same command again after a half-failed import is safe**, because `--replace` overwrites what the first run wrote. The CLI still accepts the dataset as a second positional argument, and warns that it is deprecated.
+
+```bash
+npx sanity dataset import sanity-import/content.ndjson --dataset production --replace
+```
+
+8. Delete the three documents of the export that the import does not rewrite: `profile-main`, which the new `profile` replaces, and two drafts that equal their published versions. Nothing references them.
+
+```bash
+npx sanity documents delete --dataset production profile-main drafts.education-mercu-buana-university-bachelor-s-degree-of-computer-science drafts.role-leadership-asah-led-by-dicoding-in-association-with-accenture-capstone-project-manager
+```
+
+9. Check. The first query prints `161`, and the second prints `1` and also proves that an anonymous read works.
+
+```bash
+npx sanity documents query --dataset production --api-version v2021-06-07 "count(*[!(_type in ['sanity.imageAsset', 'sanity.fileAsset']) && !(_id in path('_.**'))])"
+npx sanity documents query --dataset production --anonymous "count(*[_type == 'profile'])"
+```
+
+If the first query prints more than `161`, a document was made after the check in step 5 came back `[]`. List the documents made since with this query, which leaves out the asset documents, because the 25 images the import uploads carry the import day as `_createdAt`, and decide on each in the Studio. The other imported documents keep a `_createdAt` of 2026-09-06.
+
+```bash
+npx sanity documents query --dataset production --api-version v2021-06-07 "*[!(_type in ['sanity.imageAsset', 'sanity.fileAsset']) && !(_id in path('_.**')) && _createdAt > '2026-09-06T15:37:25Z']{_id, _type, _createdAt}"
+```
+
+10. Redeploy both Vercel projects once, because their static pages were built before the import. `NEXT_PUBLIC_SANITY_DATASET` stays `production` in both. In the Cutover in `DEPLOY.md`, steps 7 and 8 are those deployments. Open the Studio and check that every type holds what the summary counted.
 
 **Some fields stay empty because no source for them survives.** The CV file and the certificate PDFs, the avatar and the profile logo, every post's cover image, and 5 achievement images. Each certificate keeps its external link, and the CV is a social link. The owner adds any of these in the Studio, from the Google Cloud Storage bucket download that `../docs-vps/REVERT.md` makes before it deletes the bucket.
 
@@ -221,7 +254,7 @@ A new content type goes in four places: `src/sanity/schemaTypes/documents.ts`, t
 - **The site is empty until the dataset is filled.** Every section renders with nothing in it, with no fallback copy, on purpose: a fallback would be a second copy of the content. The console says which read returned nothing.
 - **A change shows within a minute, not at once.** Reads are cached for 60 seconds, so a publish in the Studio appears on the next read after that. A draft never appears, because the site reads the published perspective only.
 - **Some fields are empty after the import.** The CV file, the certificate PDFs, the avatar, the profile logo, every post's cover image, and 5 achievement images have no source: the old database is gone and the export holds none of them. A certificate keeps its external link, and the CV is a social link. Add any of them in the Studio, from the bucket download that `../docs-vps/REVERT.md` makes.
-- **The import runs once, from one machine.** The NDJSON names each image by an absolute path, so the import has to run where the file was built, with the extracted export still in place. It never replaces, so a second run into the same dataset stops at the first existing document.
+- **The import runs once, from one machine.** The NDJSON names each image by an absolute path, so the import has to run where the file was built, with the extracted export still in place. It replaces by id, so a second run overwrites every document it carries, and any Studio edit to one of them with it. Run it again only to repair a half-failed import, and back up `production` first.
 - **The profile is one document with the fixed id `profile`.** The import gives it that id so the Studio can open it directly. Every other document keeps the id it has in the export, so references between organizations and roles survive.
 - **Visitor counts can undercount.** A visit is read, then written, so two simultaneous visits can count as one. A SQL function would make it exact.
 - **Each bucket except `contact_verify` also has a ceiling across every visitor.** Over the same one-hour window, `assistant` and `consulting` stop at 300 calls, `contact` at 30, and `analytics` at 3000, however many addresses they come from. It caps what a flood can cost, and it means a flood can lock real visitors out of that bucket until the hour passes. `contact_verify` is spent before the reCAPTCHA check, allows 10 an hour per address, and has no ceiling, so failed requests cannot lock the form for other visitors. The consulting site shares the function, but each bucket is counted separately, so one site's traffic can use up the other's allowance only within a bucket, and `assistant` and `consulting` are different buckets.
