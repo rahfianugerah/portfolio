@@ -5,8 +5,8 @@ import { isBlockedCrawler } from "@/lib/crawlers";
 /**
  * Crawlers that identify themselves are turned away; crawlers.ts says what that is worth.
  *
- * Nothing here needs signing in. The studio is the console at cloud.rahfi.pro, its own
- * application, and next.config.mjs sends /studio there.
+ * Nothing here needs signing in. /studio passes through like any other path: Sanity signs
+ * the editor in itself, and a browser's user agent is not on the list.
  */
 export function proxy(request: NextRequest) {
   if (isBlockedCrawler(request.headers.get("user-agent"))) {
