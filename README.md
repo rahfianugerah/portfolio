@@ -114,7 +114,7 @@ Every variable the project reads. Names only, never a real value; see [[env.rule
 | `SMTP_USER`, `SMTP_PASSWORD` | For contact | `SMTP_PASSWORD` | The account the contact mail is sent from, and its password. For Gmail, an app password |
 | `SMTP_HOST`, `SMTP_PORT` | No | No | The mail server and its STARTTLS port. Defaults `smtp.gmail.com` and `587` |
 | `CONTACT_TO` | No | No | Where contact messages arrive. Default `SMTP_USER` |
-| `RECAPTCHA_SITE_KEY` | No | No | Read on the server and handed to the contact page. Without it the form keeps its honeypot and its rate limit |
+| `RECAPTCHA_SITE_KEY` | No | No | Read on the server and handed to the contact page. Without it the form keeps its honeypot and its rate limit. Register the production key pair for `rahfi.pro` only. Register a separate pair for `localhost` and put it in `.env.local`, so the production key never accepts a token from a local machine |
 | `RECAPTCHA_SECRET_KEY` | No | Yes | Verifies the form's token. Without it the check is skipped. With it set, `RECAPTCHA_SITE_KEY` has to be set too, because a request with no token is refused |
 | `GITHUB_TOKEN` | For the GitHub card | Yes | A token with no scopes, to lift GitHub's rate limit |
 
