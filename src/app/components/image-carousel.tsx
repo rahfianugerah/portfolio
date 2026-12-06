@@ -1,28 +1,27 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useSiteContent } from "@/lib/use-site-content";
 import Image from "next/image";
 
 type ImageCarouselProps = {
-  images?: string[];
   intervalMs?: number;
 };
 
-export default function ImageCarousel({ images, intervalMs = 3000 }: ImageCarouselProps) {
-  const placeholders = useMemo(
-    () => [
-      "https://raw.githubusercontent.com/rahfianugerah/portfolio/main/public/me-google-1.jpeg",
-      "https://raw.githubusercontent.com/rahfianugerah/portfolio/main/public/gemastik-3.jpeg",
-      "https://raw.githubusercontent.com/rahfianugerah/portfolio/main/public/me-google-3.jpeg",
-      "https://raw.githubusercontent.com/rahfianugerah/portfolio/main/public/me-hackathon.jpg",
-    ],
-    []
-  );
-
-  const items = images && images.length > 0 ? images : placeholders;
-  const [index, setIndex] = useState(0);
+export default function ImageCarousel({ intervalMs = 3000 }: ImageCarouselProps) {
+  // The studio is the only source. There is no committed photograph to fall back to, so an
+  // empty studio shows an empty frame rather than an image nobody chose to publish.
+  const content = useSiteContent();
+  const moments = content?.moments ?? [];
+  const items = moments.map((one) => one.image);
+  const labels = moments.map((one) => one.alt);
+  const [position, setIndex] = useState(0);
+  // Clamped while rendering rather than corrected in an effect, so a shorter list never shows an
+  // empty frame for one render first.
+  const index = position < items.length ? position : 0;
 
   useEffect(() => {
+    if (items.length < 2) return;
     const id = setInterval(() => {
       setIndex((prev) => (prev + 1) % items.length);
     }, intervalMs);
@@ -30,15 +29,21 @@ export default function ImageCarousel({ images, intervalMs = 3000 }: ImageCarous
   }, [items.length, intervalMs]);
 
   return (
-    // FIX 1: Added 'shrink-0' so it never gets squeezed by the sidebar height
-    <div className="w-full shrink-0 overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm">
-      <div className="relative aspect-square w-full group">
-        
+    // At least a square, then a row of dots. It fills its bento cell, the square growing if the
+    // row is taller, so the row's edges run straight.
+    <div className="flex h-full w-full shrink-0 flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-xs">
+      <div className="group relative aspect-square w-full flex-1">
+        {items.length === 0 && (
+          <div className="flex h-full w-full items-center justify-center p-4 text-center text-[10px] uppercase tracking-wider font-bold text-muted-foreground">
+            No photographs published yet
+          </div>
+        )}
+
         {items.map((src, i) => (
            <Image
             key={i}
             src={src}
-            alt={`Slide ${i + 1}`}
+            alt={labels[i] ?? ""}
             fill
             sizes="(max-width: 768px) 100vw, 300px"
             className={cn(
@@ -49,9 +54,11 @@ export default function ImageCarousel({ images, intervalMs = 3000 }: ImageCarous
           />
         ))}
 
-        <div className="absolute bottom-2 left-2 rounded bg-black/50 px-2 py-1 text-xs text-white z-20 backdrop-blur-sm">
-          {index + 1} / {items.length}
-        </div>
+        {items.length > 0 && (
+          <div className="absolute bottom-2 left-2 rounded bg-black/50 px-2 py-1 text-xs text-white z-20 backdrop-blur-xs">
+            {index + 1} / {items.length}
+          </div>
+        )}
       </div>
       
       <div className="flex items-center justify-center gap-1.5 p-2">

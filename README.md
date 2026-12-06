@@ -1,199 +1,247 @@
-<h1>
-   Rahfi's Portfolio Website (<a href="https://rahfi.pro">rahfi.pro</a>)
-</h1>
+# Rahfi's Portfolio
 
-<img width="1584" height="396" alt="portfolio-banner" src="https://github.com/user-attachments/assets/c42336bf-9b3e-4b9d-89f2-49a35079ea14" />
+![Next](https://img.shields.io/badge/Next-16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Sanity](https://img.shields.io/badge/Sanity-6-F03E2F?logo=sanity&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-2-3FCF8E?logo=supabase&logoColor=white)
+![Node](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-Deploy-000000?logo=vercel&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Active-2EA043)
+![License](https://img.shields.io/badge/License-Proprietary-750014)
 
-<br/>
+The personal site of Naufal Rahfi Anugerah at [rahfi.pro](https://rahfi.pro): a resume, a project catalogue, a blog, a contact form, and Ashley, an AI assistant that answers questions about the work. **Every piece of content is a Sanity document, edited in a Studio served from its own address, `studio.rahfi.pro`, and the site is the only server there is.**
 
-<div align=center>
+It exists so that content, the assistant, the contact form, and the visitor counts live in two hosted services and one Vercel project, with no server of its own to patch, back up, or keep alive. Intent is in `PRD.md`, and the Vercel and DNS steps are in `DEPLOY.md`.
 
-![Maintenance](https://img.shields.io/badge/Maintenance-Yes-green)
-![Build](https://img.shields.io/badge/Build-Passing-green)
-[![Website](https://img.shields.io/badge/Portfolio_Website-Click_here-brightgreen)](https://rahfi.pro)
-![Next.js](https://img.shields.io/badge/Next.js-14.2.30-black?logo=next.js&logoColor=white)
-![React](https://img.shields.io/badge/React-18.3.1-61DAFB?logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-%23007ACC?logo=typescript&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-%23323330?logo=javascript&logoColor=%23F7DF1E)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.17-38B2AC?logo=tailwind-css&logoColor=white)
-![Framer Motion](https://img.shields.io/badge/Framer_Motion-11.18.2-pink?logo=framer&logoColor=white)
-![Styled Components](https://img.shields.io/badge/Styled_Components-6.1.19-DB7093?logo=styled-components&logoColor=white)
-![Shadcn UI](https://img.shields.io/badge/Shadcn_UI-Latest-000000?logo=shadcnui&logoColor=white)
-![Radix UI](https://img.shields.io/badge/Radix_UI-Latest-8B5CF6?logo=radix-ui&logoColor=white)
-![Lucide React](https://img.shields.io/badge/Lucide_React-0.395.0-gray?logo=lucide&logoColor=white)
-![Sanity](https://img.shields.io/badge/Sanity_CMS-3.99.0-F03E2F?logo=sanity&logoColor=white)
-![Portable Text](https://img.shields.io/badge/Portable_Text-5.0.0-orange)
-![Supabase](https://img.shields.io/badge/Supabase-2.86.2-3ECF8E?logo=supabase&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Latest-336791?logo=postgresql&logoColor=white)
-![Ollama](https://img.shields.io/badge/Ollama-API-000000?logo=ollama&logoColor=white)
-![reCAPTCHA v3](https://img.shields.io/badge/reCAPTCHA_v3-1.11.0-4285F4?logo=google&logoColor=white)
-![React Hook Form](https://img.shields.io/badge/React_Hook_Form-7.71.1-EC5990?logo=reacthookform&logoColor=white)
-![Zod](https://img.shields.io/badge/Zod-3.25.76-3E67B1?logo=zod&logoColor=white)
-![MDX](https://img.shields.io/badge/MDX-Latest-1B1F24?logo=mdx&logoColor=white)
-![Remark](https://img.shields.io/badge/Remark_GFM-4.0.1-gray)
-![Shiki](https://img.shields.io/badge/Shiki-1.29.2-pink)
+## Table of Contents
 
-</div>
+1. [Setup](#setup)
+2. [Usage](#usage)
+3. [Configuration](#configuration)
+4. [Data](#data)
+5. [Project Structure](#project-structure)
+6. [Development](#development)
+7. [Known Limitations](#known-limitations)
+8. [License](#license)
 
-### Project Overview
+## Setup
 
-<p align="justify">
-   This project is a modern, high-performance personal portfolio website designed to showcase professional experience, research projects, and creative works through an elegant, responsive interface.
-   Built with Next.js 14, Tailwind CSS, Shadcn UI, and powered by Sanity CMS and Supabase, the project emphasizes performance, accessibility, and modular scalability. Serving as both a digital resume and an interactive project hub.
-</p>
+Steps 1 and 2 are done on a machine that already has the repository. A returning reader starts at step 3 when the Sanity project and the Supabase project already exist.
 
-### Features
-
-| Feature | Description |
-|---|---|
-| **AI Chatbot** | Floating chatbot powered by Ollama that answers questions about skills, projects, and experience. Chat history is persisted per browser session. Requests are rate limited per visitor in Supabase. |
-| **Blog** | Full blog system with Sanity CMS as the headless CMS. Posts are rendered with Portable Text and support syntax-highlighted code blocks via Shiki. |
-| **Analytics Dashboard** | Real-time visitor tracking widget backed by Supabase (PostgreSQL). Tracks unique sessions, daily/weekly deltas, and displays a sparkline chart. |
-| **GitHub Stats** | Live GitHub stats widget (public repos, latest repositories) fetched from the GitHub API with hourly caching. |
-| **Contact Form** | Validated contact form using React Hook Form + Zod with Google reCAPTCHA v3 spam protection and Nodemailer email delivery. |
-| **Experience Graph** | Visual timeline graph of professional work experience with interactive hover states. |
-| **Project Showcase** | Project cards with tech-stack badges pulled from structured resume data. |
-| **Dark / Light Mode** | System-aware theme toggle built with `next-themes`. |
-| **Sanity Studio** | Embedded Sanity Studio at `/studio` for content management. |
-| **Smooth Animations** | Blur-fade entrance animations and shiny text effects from the custom MagicUI component library (Framer Motion). |
-| **Rate Limiting** | API routes are protected with server-side rate limiting. |
-| **Responsive Layout** | Multi-column rail layout (far-left, left, main, right, far-right) that collapses gracefully on mobile. |
-
-### Tech Stack
-
-#### Framework & Runtime
-- **[Next.js 14](https://nextjs.org)** (App Router): Server components, API routes, ISR
-- **React 18**: Concurrent rendering, server/client component split
-- **TypeScript 5**: End-to-end type safety
-
-#### UI & Styling
-- **Tailwind CSS 3**: Utility-first CSS
-- **Shadcn UI**: Accessible Component primitives built on Radix UI
-- **Framer Motion / Motion**: Page and element animations
-- **MagicUI**: Custom animated components (BlurFade, AnimatedShinyText, Dock, IconCloud)
-- **Lucide React & React Icons**: Icon set
-
-#### Content Management
-- **Sanity CMS v3**: Headless CMS for blog posts with Portable Text rendering
-- **MDX**: Markdown + JSX for rich content
-- **Shiki / rehype-pretty-code**: Server-side syntax highlighting
-
-#### Backend & Database
-- **Supabase (PostgreSQL)**: Visitor analytics, session tracking
-- **Nodemailer**: Contact form email delivery
-
-#### AI & External APIs
-- **Ollama**: Conversational AI chatbot
-- **GitHub REST API**: Live repository and profile stats
-- **Google reCAPTCHA v3**: Form spam protection
-
-#### Forms & Validation
-- **React Hook Form** + **Zod**: Schema-validated forms with client/server validation
-
-### Getting Started
-
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-First, install dependencies:
+**1. Clone and pick a branch.** Two branches hold the site: `main`, which Vercel deploys, and `dev`, where work lands first. A change moves one way, `local work > dev > main`, through a pull request with the owner's approval. Work on `dev` or a branch cut from it.
 
 ```bash
-npm install
+git clone https://github.com/rahfianugerah/portfolio.git
+cd portfolio
+git switch dev
 ```
 
-Then, run the development server:
+**2. Install.** Node 22.18 or newer: `npm test` loads a `.ts` module directly, which Node runs without a flag only from 22.18.
+
+```bash
+npm ci
+```
+
+**3. The Sanity project.** Create a project at [sanity.io/manage](https://www.sanity.io/manage) and note its project id. The dataset is created in the Data section below. Then open the project's **API** tab, under **CORS origins**, and add these origins:
+
+| Origin | Allow credentials | Why |
+| :- | :- | :- |
+| `https://studio.rahfi.pro` | Yes | The Studio in production. It is the only credentialed origin that stays |
+| `https://consulting.rahfi.pro` | No | Only if a browser on the consulting site ever calls Sanity. Today none does, per the consulting site's `DEPLOY.md` |
+| `http://localhost:3000` | Yes | The Studio running locally signs in with a cookie. Add it only while working on the Studio, and remove it afterwards: every project served on that port shares the browser's storage |
+
+Never add a wildcard origin or `http://localhost:3333`: a credentialed origin may act as any signed-in editor. `https://rahfi.pro` stays only until the Cutover step in `DEPLOY.md` that removes it, and comes back only with a rollback to the old site, because the site itself needs none: it reads Sanity on the server only.
+
+Always use `localhost`, never `127.0.0.1`. Under `next dev` the Studio mounts only on `localhost`: on `127.0.0.1` the page calls `window.location.replace` and sends the browser to `https://studio.rahfi.pro/studio`, the production Studio.
+
+**4. The Supabase project.** Create a project at [supabase.com](https://supabase.com), open **SQL Editor**, paste the whole of `supabase/schema.sql`, and run it. It creates the visitor counters and the rate limiter. It is safe to run again, because every statement is guarded. **Run it again after any change to the file, and before deploying code that uses the change.** The contact form's `contact_verify` bucket is one such change: the function refuses an unknown bucket, so until the file has run, every contact submission is turned away.
+
+**5. Configuration.** Copy the template and fill it in by hand. `.env.local` is gitignored and nobody reads it for you.
+
+```bash
+cp .env.example .env.local
+```
+
+Set at least `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY`. Each variable, where its value comes from, and whether it is a secret are in the Configuration section.
+
+**6. Start the site.**
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The site is at `http://localhost:3000` and the Studio at `http://localhost:3000/studio`. **In `next dev` the Studio stays on `localhost`**, so it needs the `http://localhost:3000` CORS origin from step 3 and nothing else. In production it is `https://studio.rahfi.pro/studio`, and the proxy answers every other address's `/studio` with a 307 to it. **The site starts with an empty dataset and renders every section empty.** The console says which read returned nothing. Fill the dataset with the Data section below, or write documents in the Studio.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Usage
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open `http://localhost:3000/studio` locally, or `https://studio.rahfi.pro/studio` in production, sign in with the Sanity account that owns the project, create a **Profile**, and publish it. The home page shows it within a minute, because a read is cached for 60 seconds.
 
-Run `supabase-schema.sql` and `supabase-chat-rate-limit.sql` in the Supabase SQL editor before the first deploy. The chatbot fails closed without the second one.
+| Route | What it shows |
+| :- | :- |
+| `/` | The landing page and the live signals grid |
+| `/experience`, `/project`, `/project/[slug]` | The work history, the project catalogue, and one project |
+| `/blog`, `/blog/[slug]` | Every published post, and one post rendered from its Markdown |
+| `/chat` | Ashley, the assistant |
+| `/contact` | The contact form and the platforms Rahfi can be hired through |
+| `/studio` | The Sanity Studio, where every page's content is edited. In production only `studio.rahfi.pro` serves it, and `rahfi.pro/studio` answers a 307 to that host. On the studio host nothing else is served |
 
-Required environment variables:
-- `NEXT_PUBLIC_SUPABASE_URL`:  Supabase project URL 
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Supabase anon public key 
-- `NEXT_PUBLIC_SANITY_PROJECT_ID`:  Sanity project ID 
-- `NEXT_PUBLIC_SANITY_DATASET`:  Sanity dataset (e.g. `production`) 
-- `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`:  Google reCAPTCHA v3 site key 
-- `RECAPTCHA_SECRET_KEY`:  Google reCAPTCHA v3 secret key 
-- `OLLAMA_API_KEY`:  Ollama API key
-- `OLLAMA_BASE_URL`:  Ollama API base URL, defaults to `https://ollama.com/v1`
-- `OLLAMA_MODEL`:  Ollama model name, defaults to `gpt-oss:120b` 
-- `GITHUB_TOKEN`:  GitHub personal access token (for stats API) 
-- `EMAIL_USER`:  SMTP email address for contact form 
-- `EMAIL_PASS`:  SMTP password / app password 
+The route handlers the pages call, all on this site:
 
-#### Syncing Variables To Vercel
+| Route | Does |
+| :- | :- |
+| `GET /api/content`, `GET /api/blog` | Reshape the published content for client components |
+| `POST /api/assistant/chat` | Streams Ashley's answer from the resume in Sanity |
+| `POST /api/contact` | Validates the form, checks reCAPTCHA, and mails the owner |
+| `GET /api/analytics` | Returns the visitor numbers and changes nothing |
+| `POST /api/analytics` | Counts a visit, once per session, or a project click, from this site only |
+| `GET /api/github/stats` | The GitHub card, cached for an hour |
 
-Vercel does not read `.env` at deploy time, so the values have to live in the project settings. `npm run env:push` copies them there from a local env file using the Vercel CLI:
+## Configuration
+
+Every variable the project reads. Names only, never a real value; see [[env.rules.md]]. Set them in `.env.local` and, for production, in Vercel. A route whose variable is missing answers 503 with a sentence rather than failing the build.
+
+| Variable | Required | Secret | Description |
+| :- | :- | :- | :- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Yes | No | The project id, from sanity.io/manage. Public by design: the Studio runs in the browser |
+| `NEXT_PUBLIC_SANITY_DATASET` | Yes | No | The dataset the site reads and the Studio edits |
+| `SUPABASE_URL` | Yes | No | Supabase project URL. Server only |
+| `SUPABASE_ANON_KEY` | Yes | Yes | Supabase `anon` key. A secret held on the server only: the browser never receives it. Row-level security and the rate-limit function decide what it may do if it leaks |
+| `LLM_API_KEY` | For Ashley | Yes | The model provider's key. Without it Ashley answers `The assistant is not configured yet.` |
+| `LLM_BASE_URL` | No | No | Any OpenAI-compatible base URL, with or without `/v1`. Default `https://ollama.com/v1` |
+| `LLM_MODEL` | No | No | The model name. Default `gpt-oss:120b` |
+| `SMTP_USER`, `SMTP_PASSWORD` | For contact | `SMTP_PASSWORD` | The account the contact mail is sent from, and its password. For Gmail, an app password |
+| `SMTP_HOST`, `SMTP_PORT` | No | No | The mail server and its STARTTLS port. Defaults `smtp.gmail.com` and `587` |
+| `CONTACT_TO` | No | No | Where contact messages arrive. Default `SMTP_USER` |
+| `RECAPTCHA_SITE_KEY` | No | No | Read on the server and handed to the contact page. Without it the form keeps its honeypot and its rate limit |
+| `RECAPTCHA_SECRET_KEY` | No | Yes | Verifies the form's token. Without it the check is skipped. With it set, `RECAPTCHA_SITE_KEY` has to be set too, because a request with no token is refused |
+| `GITHUB_TOKEN` | For the GitHub card | Yes | A token with no scopes, to lift GitHub's rate limit |
+
+Only the two Sanity ids carry the `NEXT_PUBLIC_` prefix, because a prefixed value is compiled into the JavaScript the browser downloads. No secret may ever be given it.
+
+## Data
+
+Content moves into Sanity once, with one script the owner runs on their own machine. **Its source is a Sanity export of the old `production` dataset**, `../portfolio-assets/sanity-backup/reset-organization.tar.gz`, taken on 2026-09-06. The old server is switched off and emptied and no database dump survives, so nothing reads `db.rahfi.pro` any more, and the script needs no key and makes no network request. It is not part of the site.
+
+On top of the export, the script adds the resume edits of 2026-09-22 from `scripts/import-data/content-updates.json`, the 7 hire platforms and the consulting copy from `scripts/import-data/seed-documents.json`, and the images in `../portfolio-assets` that `scripts/import-data/asset-map.json` assigns to a document. `github.png` is left out because no document uses it. It removes the paragraphs the export repeats in some posts. **It refuses to write anything when one input is inconsistent**: it prints `Nothing was written.` and the reason, and leaves `--out` as it was.
+
+The project's `production` dataset still holds the documents of September 2026, in an older shape. Do not import into it: create a new, empty, public dataset instead. The commands below name it `content`.
+
+1. Sign in to Sanity from this folder.
 
 ```bash
-npm i -g vercel && vercel link          # once per machine
-npm run env:push -- --dry-run          # list the keys that would be sent
-npm run env:push                       # push .env to production, preview, development
-npm run env:push -- --env production   # one environment only
-npm run env:push -- --file .env.local  # a different source file
+npx sanity login
 ```
 
-To make Vercel match the file exactly, `npm run env:reset` removes every variable the project holds first, then pushes:
+2. Create the empty public dataset. The site reads without a token, so it has to be public.
 
 ```bash
-npm run env:reset -- --dry-run         # list what would be removed and sent
-npm run env:reset                      # remove all, then push .env
+npx sanity dataset create content --visibility public
 ```
 
-Each variable is replaced if it already exists, and values are piped to the CLI over stdin so they are never printed or logged. Redeploy afterwards for the new values to take effect. To go the other way, `vercel env pull` writes the project settings into a local file.
+3. Extract the export into a new folder outside both repositories. `tar` ships with Windows 10 and later. The archive holds one folder, `production-export-2026-09-06t15-37-25-026z`, with `data.ndjson`, `assets.json`, `images/`, and `files/` in it.
 
-</div>
-
-### Project Structure
-
+```bash
+mkdir "$HOME/sanity-reset-export"
+tar -xzf ../portfolio-assets/sanity-backup/reset-organization.tar.gz -C "$HOME/sanity-reset-export"
 ```
+
+4. Build the import file. Remove an earlier `sanity-import/content.ndjson` first, so a stale file is never imported. `--export` is the extracted folder and `--assets` the folder of local images. `sanity-import/` is gitignored. The script prints what it did: the documents per type, the resume edits, the seed documents, every image attached and where it came from, the files left out, the duplicated blocks removed per post, the spaces inserted at run-on joins, the project slugs changed, and the drafts dropped. Its last line is `Wrote <n> documents to` the full path of `--out`.
+
+```bash
+rm -f sanity-import/content.ndjson
+node scripts/import-content.mjs --export "$HOME/sanity-reset-export/production-export-2026-09-06t15-37-25-026z" --assets ../portfolio-assets --out sanity-import/content.ndjson
+```
+
+**Import on the machine that built the file, with the extracted export still in place.** The image paths in the NDJSON are absolute `file://` addresses, and the Sanity CLI reads each one from disk while it uploads. On another machine, or after the export folder is deleted, the import fails on the first image.
+
+5. Read the summary, then import into the new dataset. **The dataset is named with `--dataset`, never `production`, and the command carries no `--replace`.** Without it the CLI creates each document and stops at an id that already exists, so a second run cannot overwrite what the Studio changed. **If the import fails halfway, running it again fails on the ids already written.** On a dataset that this guide just created, add `--missing` to the same command, which imports only the documents that are not there yet, or delete the dataset with `npx sanity dataset delete content` and redo steps 2 and 5. Never do either on `production`. The CLI still accepts the dataset as a second positional argument, and warns that it is deprecated.
+
+```bash
+npx sanity dataset import sanity-import/content.ndjson --dataset content
+```
+
+6. Point the site at the new dataset: set `NEXT_PUBLIC_SANITY_DATASET=content` in `.env.local` and in Vercel, and the next deployment reads it. When switching the live site, set the Vercel value without redeploying: `DEPLOY.md` Cutover step 8 is that deployment. Open the Studio and check that every type holds what the summary counted.
+
+**Some fields stay empty because no source for them survives.** The CV file and the certificate PDFs, the avatar and the profile logo, every post's cover image, and 5 achievement images. Each certificate keeps its external link, and the CV is a social link. The owner adds any of these in the Studio, from the Google Cloud Storage bucket download that `../docs-vps/REVERT.md` makes before it deletes the bucket.
+
+| Item | Location | Notes |
+| :- | :- | :- |
+| Content and posts | The Sanity dataset | Edited in the Studio. Nothing is committed |
+| Images and PDFs | The Sanity dataset's assets, on `cdn.sanity.io` | Uploaded by the import or in the Studio. No image is committed to this repository |
+| Visitor counts and rate limits | Supabase, the tables in `supabase/schema.sql` | Written by the route handlers |
+| The Sanity export and the images | `../portfolio-assets` | Outside this repository. The import reads them and writes nothing there |
+| The import file | `sanity-import/` | Gitignored. Produced by step 4 and safe to delete after the import |
+| The import's inputs | `scripts/import-data/` | Committed: the resume edits, the seed documents, and the image map |
+
+## Project Structure
+
+```text
+sanity.config.ts            # The Studio's configuration, with the profile as a singleton
+sanity.cli.ts               # The Sanity CLI's project and dataset
+next.config.mjs             # Unoptimized images, and the /service redirect
+vercel.json                 # Region, branch deployment, and response headers, with the studio host's own set
+supabase/schema.sql         # Visitor counters and the rate limiter, run again after any change
+scripts/                    # import-content.mjs and its inputs in import-data/, run by the owner
+tests/                      # node --test: the studio host rules
 src/
-├── app/
-│   ├── page.tsx               # Home / hero page
-│   ├── blog/                  # Blog listing & individual post pages
-│   ├── experience/            # Experience page
-│   ├── project/               # Projects page
-│   ├── contact/               # Contact page
-│   ├── studio/                # Embedded Sanity Studio
-│   ├── components/            # Page-level components (chatbot, widgets, forms)
-│   │   └── widgets/           # Analytics, GitHub stats, latest blogs widgets
-│   ├── api/                   # Next.js API routes
-│   │   ├── analytics/         # Visitor tracking endpoint
-│   │   ├── blog/              # Blog data endpoint
-│   │   └── github/stats/      # GitHub stats endpoint
-│   └── actions.ts             # Server Actions (AI chat, contact form)
-├── components/                # Shared/global UI components
-│   ├── magicui/               # Animated UI primitives (BlurFade, Dock, etc.)
-│   └── ui/                    # Shadcn UI components
-├── data/
-│   └── resume.tsx             # Structured resume data (work, projects, skills)
-├── lib/
-│   ├── analytics-supabase.ts  # Supabase analytics helpers
-│   ├── rate-limit.ts          # API rate limiting
-│   ├── supabase.ts            # Supabase client
-│   └── utils.ts               # Utility functions
-└── sanity/                    # Sanity CMS configuration & schema
+  proxy.ts                  # The crawler gate and the studio host rule
+  sanity/                   # The schema, one file of fields and one of the nineteen types
+  app/
+    layout.tsx              # Fonts and metadata
+    robots.ts               # robots.txt, with /api/ and /studio disallowed
+    studio/[[...index]]/    # The embedded Studio, outside the site's shell, mounted only on its own origin
+    (site)/                 # Home, project, blog, contact, experience, chat
+    api/                    # content, blog, assistant, contact, analytics, github
+    components/             # Page-level components and the signals widgets
+  components/               # Shared components, magicui, ui primitives
+  data/                     # site.ts and blog.ts
+  lib/                      # sanity-read, content, studio-host, ashley, llm, contact-mail, analytics, crawlers
 ```
 
-### Deploy on Vercel
+**`src/lib/content.ts` is the only thing that reads documents, and `src/data/blog.ts` the only thing that reads posts.** Both go through `src/lib/sanity-read.ts`, which turns a published Sanity document into the row the pages already used. A client component reads `/api/content` or `/api/blog` instead.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Development
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run dev           # the site and the Studio, on http://localhost:3000
+npx tsc --noEmit      # type check, touches nothing
+npm run lint          # ESLint
+npm test              # node --test on tests/, the studio host rules
+npm run build         # production bundle
+```
 
-### Project Author
+**Never run `npm run build` while `npm run dev` runs against the same checkout.** Both write to `.next/`, and the build rewrites it under the dev server, which then fails with a 500 and `ENOENT` rename errors in `.next/cache/webpack/`. Verify with the type check, the lint, and `npm test`, which touch nothing in `.next/`.
 
-GitHub: [@rahfianugerah](https://www.github.com/rahfianugerah)
+A new content type goes in four places: `src/sanity/schemaTypes/documents.ts`, the reader in `src/lib/content.ts`, the `SCHEMA` table in `scripts/import-content.mjs` if it is to be imported, and, when the consulting site reads it, that site's own reader. The schema lives here and only here.
+
+## Known Limitations
+
+- **The site is empty until the dataset is filled.** Every section renders with nothing in it, with no fallback copy, on purpose: a fallback would be a second copy of the content. The console says which read returned nothing.
+- **A change shows within a minute, not at once.** Reads are cached for 60 seconds, so a publish in the Studio appears on the next read after that. A draft never appears, because the site reads the published perspective only.
+- **Some fields are empty after the import.** The CV file, the certificate PDFs, the avatar, the profile logo, every post's cover image, and 5 achievement images have no source: the old database is gone and the export holds none of them. A certificate keeps its external link, and the CV is a social link. Add any of them in the Studio, from the bucket download that `../docs-vps/REVERT.md` makes.
+- **The import runs once, from one machine.** The NDJSON names each image by an absolute path, so the import has to run where the file was built, with the extracted export still in place. It never replaces, so a second run into the same dataset stops at the first existing document.
+- **The profile is one document with the fixed id `profile`.** The import gives it that id so the Studio can open it directly. Every other document keeps the id it has in the export, so references between organizations and roles survive.
+- **Visitor counts can undercount.** A visit is read, then written, so two simultaneous visits can count as one. A SQL function would make it exact.
+- **Each bucket except `contact_verify` also has a ceiling across every visitor.** Over the same one-hour window, `assistant` and `consulting` stop at 300 calls, `contact` at 30, and `analytics` at 3000, however many addresses they come from. It caps what a flood can cost, and it means a flood can lock real visitors out of that bucket until the hour passes. `contact_verify` is spent before the reCAPTCHA check, allows 10 an hour per address, and has no ceiling, so failed requests cannot lock the form for other visitors. The consulting site shares the function, but each bucket is counted separately, so one site's traffic can use up the other's allowance only within a bucket, and `assistant` and `consulting` are different buckets.
+- **A flood from many addresses still costs reCAPTCHA assessments.** `contact_verify` allows 10 an hour per address and has no ceiling, so a flood spread over many addresses can trigger any number of assessments, and up to 240 limiter rows per address per day. Accepted, to be reviewed on 2027-01-06.
+- **The studio host sends a weaker Content-Security-Policy than it should.** It sends only `frame-ancestors 'none'; object-src 'none'; base-uri 'self'`, with no `default-src 'self'`, because the Studio page is built once and a nonce needs a page rendered per request. A strict nonce-based policy, run as Report-Only first, is the planned follow-up, and it is required, not optional. Accepted until 2027-01-06, when it is reviewed.
+- **The site itself sends no Content-Security-Policy.** Moving the Studio off `rahfi.pro` keeps its sign-in token away from a script on the site, but a page there still has no policy of its own. Accepted, to be reviewed on 2027-01-06.
+- **The rate limit is a weak control.** The Supabase `anon` key is a secret held on the server, and the browser never receives it. If it leaks, whoever holds it can call the limiter with any key and use up other visitors' allowances. It stops an ordinary visitor from spending a model call, a mail, or a write, not a determined one. Rotate the key if it is ever exposed.
+- **The dataset is public, so every file in it is public.** Anyone can list and download every file uploaded in the Studio, including files attached only to drafts and versions that were later replaced. Nothing confidential belongs in the dataset.
+- **Ashley's questions leave this site.** A message to Ashley, with up to 12 earlier turns, goes to the provider that `LLM_BASE_URL` names, currently Ollama Cloud, which is a third-party processor.
+- **A contact message goes by email.** It is sent through the SMTP provider and stored nowhere else.
+- **The rate limit keeps a pseudonym, not nothing.** It stores a SHA-256 digest of the visitor's address, which is pseudonymous rather than anonymous. Rows older than a day are deleted on the next rate-limited request, so a row can outlive a day when no one makes one.
+- **There is no privacy note on the chat and contact pages yet.** The owner still has to write one that names the providers, their region, how long they keep messages, and whether they train on them.
+- **Only crawlers that identify themselves are refused.** A scraper that sends a browser's `User-Agent` reads everything a visitor can. `curl` and `wget` are refused too, so use a browser to check a route. Nothing served to the public can be made uncopyable.
+- **Images are served at the size they were uploaded.** A large upload weighs on every page that shows it. Sanity's CDN resizes with `?w=` and `?auto=format` if image weight ever shows up in load time.
+- **There is no `dev` deployment.** The first deployment a change gets is production, so check a page that shows content as soon as a deployment finishes, and promote the previous one if it fails.
+- **Ashley keeps no memory between sessions.** The transcript is in `sessionStorage` and only the last twelve turns are sent back.
+- **The GitHub activity graph is decorative.** The squares are randomised, not real contribution data.
+- **The test suite covers one thing.** `npm test` checks the studio host rules and nothing else, so frontend and route regressions are caught by review only.
+- **TypeScript and ESLint are held a major behind.** typescript-eslint supports TypeScript up to 6.0, and the React, import, and accessibility plugins in eslint-config-next do not yet run on ESLint 10.
+
+## License
+
+None. This is a personal site, and the code is not offered for reuse: all rights are reserved by Naufal Rahfi Anugerah.

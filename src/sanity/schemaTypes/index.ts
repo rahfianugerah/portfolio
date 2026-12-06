@@ -1,3 +1,4 @@
-import post from './post'
+import { documentTypes } from "./documents";
+import { post } from "./post";
 
-export const schemaTypes = [post]
+export const schemaTypes = [...documentTypes, post];

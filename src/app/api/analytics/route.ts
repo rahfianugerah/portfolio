@@ -1,90 +1,78 @@
 import { NextResponse } from "next/server";
-import {
-  getAnalytics,
-  incrementVisitor,
-  incrementProjectViews,
-  getLast7DaysVisits,
-  isSessionCounted,
-  markSessionCounted,
-} from "@/lib/analytics-supabase";
 
-export async function GET(request: Request) {
+import { UNAVAILABLE, apiError } from "@/lib/api-response";
+import { increment, isFirstVisit, summary } from "@/lib/analytics";
+import { hasUnknownKey, readJsonBody, UNKNOWN_FIELD } from "@/lib/request-guard";
+import { spendAllowance } from "@/lib/site-rate-limit";
+import { serverSupabase } from "@/lib/supabase-server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const NO_STORE = { "Cache-Control": "no-store" };
+const MAX_SESSION_LENGTH = 200;
+
+const failed = (error: string, extra: Record<string, string> = {}, status = 500) =>
+  NextResponse.json({ success: false, error, ...extra }, { status, headers: NO_STORE });
+
+const unconfigured = () => {
+  console.error("SUPABASE_URL or SUPABASE_ANON_KEY is not set");
+  return UNAVAILABLE;
+};
+
+/** The visitor numbers. It changes nothing, so it takes no origin check. */
+export async function GET() {
+  const supabase = serverSupabase();
+  if (!supabase) return failed(unconfigured(), { fallbackMessage: "Data Unavailable" }, 503);
+
   try {
-    const { searchParams } = new URL(request.url);
-    const action = searchParams.get("action");
-    const sessionId = searchParams.get("session");
-    
-    let analytics = await getAnalytics();
-    
-    // Handle visitor increment - only count once per session
-    if (action === "visit" && sessionId) {
-      const alreadyCounted = await isSessionCounted(sessionId);
-      
-      if (!alreadyCounted) {
-        const result = await incrementVisitor();
-        analytics = {
-          ...analytics,
-          visitorCount: result.visitorCount,
-          todayVisits: result.todayVisits,
-        };
-        // Mark session as counted
-        await markSessionCounted(sessionId);
-      }
-    }
-    
-    // Handle project click increment - count every click
-    if (action === "project-click") {
-      const result = await incrementProjectViews();
-      analytics = {
-        ...analytics,
-        projectViews: result.projectViews,
-      };
-    }
-
-    // Get real sparkline data from last 7 days
-    const sparkline = await getLast7DaysVisits();
-
-    const responseData = {
-      visitors: analytics.visitorCount,
-      projects: analytics.projectViews,
-      delta24h: analytics.todayVisits,        // Today's visitors
-      delta7d: analytics.weekProjectViews,    // This week's project views
-      sparkline,                               // Real daily data for last 7 days
-    };
-
-    return NextResponse.json({ success: true, data: responseData });
+    return NextResponse.json({ success: true, data: await summary(supabase) }, { headers: NO_STORE });
   } catch (error) {
-    console.error("Analytics API error:", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to fetch analytics", fallbackMessage: "Data Unavailable" },
-      { status: 500 }
-    );
+    console.error("Analytics could not be read:", error instanceof Error ? error.message : error);
+    return failed("Failed to fetch analytics", { fallbackMessage: "Data Unavailable" });
   }
 }
 
-// POST for incrementing project views (when clicking a project)
+/**
+ * Counts something, so it goes through the request guard: `{"type": "visit", "session": "..."}`
+ * counts a visit once per session and answers with the numbers, `{"type": "project-click"}`
+ * counts a click. Any other type counts nothing.
+ */
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const { type } = body;
+  const read = await readJsonBody(request);
+  if ("failure" in read) return read.failure;
+  if (hasUnknownKey(read.body, ["type", "session"])) return apiError(400, UNKNOWN_FIELD);
 
+  const { type, session } = (read.body ?? {}) as { type?: unknown; session?: unknown };
+  if (type !== "visit" && type !== "project-click") return NextResponse.json({ success: true }, { headers: NO_STORE });
+  if (type === "visit" && (typeof session !== "string" || session === "" || session.length > MAX_SESSION_LENGTH)) {
+    return failed("A visit needs a session id.", {}, 400);
+  }
+
+  const supabase = serverSupabase();
+  if (!supabase) return failed(unconfigured(), {}, 503);
+
+  const limited = await spendAllowance(request, "analytics");
+  if (limited) {
+    limited.headers.set("Cache-Control", "no-store");
+    return limited;
+  }
+
+  try {
     if (type === "project-click") {
-      const result = await incrementProjectViews();
-      return NextResponse.json({ 
-        success: true, 
-        data: {
-          visitors: 0, // Not fetched in POST
-          projects: result.projectViews,
-        }
-      });
+      const projects = await increment(supabase, "project_views", "project_views");
+      return NextResponse.json({ success: true, data: { visitors: 0, projects } }, { headers: NO_STORE });
     }
 
-    return NextResponse.json({ success: true });
+    const total = (await isFirstVisit(supabase, session as string)) ? await increment(supabase, "visitors", "visits") : null;
+    const data = await summary(supabase);
+    // The visit that was just counted is answered with the running total.
+    if (total !== null) data.visitors = total;
+    return NextResponse.json({ success: true, data }, { headers: NO_STORE });
   } catch (error) {
-    console.error("Analytics POST error:", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to update analytics" },
-      { status: 500 }
-    );
+    console.error("Analytics could not be written:", error instanceof Error ? error.message : error);
+    return failed(type === "visit" ? "Failed to fetch analytics" : "Failed to update analytics", {
+      fallbackMessage: "Data Unavailable",
+    });
   }
 }

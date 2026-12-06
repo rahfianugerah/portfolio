@@ -3,17 +3,21 @@
 import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
 import { ReactNode } from "react";
 
-export default function ReCaptchaWrapper({ children }: { children: ReactNode }) {
-  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-
+/**
+ * The contact page reads the site key from RECAPTCHA_SITE_KEY on the server and passes it in. It still
+ * reaches the browser, because Google's script needs it there, but no variable here holds it.
+ */
+export default function ReCaptchaWrapper({
+  siteKey,
+  children,
+}: {
+  siteKey?: string;
+  children: ReactNode;
+}) {
   // If no reCAPTCHA key is provided, render without protection (still has honeypot + rate limit)
-  if (!recaptchaSiteKey) {
+  if (!siteKey) {
     return <>{children}</>;
   }
 
-  return (
-    <GoogleReCaptchaProvider reCaptchaKey={recaptchaSiteKey}>
-      {children}
-    </GoogleReCaptchaProvider>
-  );
+  return <GoogleReCaptchaProvider reCaptchaKey={siteKey}>{children}</GoogleReCaptchaProvider>;
 }

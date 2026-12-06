@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { submitContactForm } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -15,9 +14,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { RECAPTCHA_ACTION } from "@/lib/recaptcha-action";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2 } from "lucide-react";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import { PiPaperPlaneTiltBold } from "react-icons/pi";
 
 // Client-side validation schema
 const formSchema = z.object({
@@ -70,18 +71,20 @@ export default function ContactForm() {
       let captchaToken: string | undefined;
       if (executeRecaptcha) {
         try {
-          captchaToken = await executeRecaptcha("contact_form_submit");
+          captchaToken = await executeRecaptcha(RECAPTCHA_ACTION);
         } catch (error) {
           console.error("reCAPTCHA execution failed:", error);
         }
       }
 
-      // Submit form with honeypot and captcha token
-      const result = await submitContactForm({
-        ...data,
-        honeypot,
-        captchaToken,
+      // The route answers a body with either sentence whatever the status, so the status is
+      // not read here.
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, honeypot, captchaToken }),
       });
+      const result: { success?: string; error?: string } = await response.json();
 
       if (result.error) {
         setSubmitMessage({
@@ -106,9 +109,9 @@ export default function ContactForm() {
   };
 
   return (
-    <div className="rounded-lg border border-border bg-card p-6 text-card-foreground shadow-sm h-full flex flex-col">
+    <div className="rounded-lg border border-border bg-card p-6 text-card-foreground shadow-xs h-full flex flex-col">
       <div className="mb-6">
-        <h2 className="text-2xl font-bebas text-foreground mb-2">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground mb-2">
           Get In Touch
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -213,7 +216,7 @@ export default function ContactForm() {
             <div
               className={`p-4 rounded-lg text-sm ${
                 submitMessage.type === "success"
-                  ? "bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20"
+                  ? "bg-muted text-foreground border border-border"
                   : "bg-destructive/10 text-destructive border border-destructive/20"
               }`}
             >
@@ -233,7 +236,10 @@ export default function ContactForm() {
                 Sending...
               </>
             ) : (
-              "Send Message"
+              <>
+                <PiPaperPlaneTiltBold aria-hidden className="mr-2 h-4 w-4" />
+                Send Message
+              </>
             )}
           </Button>
         </form>

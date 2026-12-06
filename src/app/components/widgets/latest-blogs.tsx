@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
 
 type BlogPost = {
   slug: string;
@@ -26,7 +25,7 @@ export default function LatestBlogsWidget() {
         const res = await fetch("/api/blog");
         if (res.ok) {
           const data = await res.json();
-          setPosts(data.slice(0, 3)); // Get only 3 latest
+          setPosts(data.slice(0, 5)); // The five latest
         }
       } catch (error) {
         console.error("Failed to fetch blog posts:", error);
@@ -40,12 +39,9 @@ export default function LatestBlogsWidget() {
 
   if (loading) {
     return (
-      <div className="rounded-lg border border-border bg-card p-4 text-card-foreground shadow-sm">
-        <div className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground mb-3">
-          Latest Blog Posts
-        </div>
+      <div className="rounded-lg border border-border bg-card p-4 text-card-foreground shadow-xs">
         <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
+          {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="animate-pulse flex gap-3">
               <div className="w-12 h-12 bg-muted rounded shrink-0" />
               <div className="flex-1 space-y-2">
@@ -60,11 +56,7 @@ export default function LatestBlogsWidget() {
   }
 
   return (
-    <div className="rounded-lg border border-border bg-card p-4 text-card-foreground shadow-sm">
-      <div className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground mb-3">
-        Latest Blog Posts
-      </div>
-
+    <div className="rounded-lg border border-border bg-card p-4 text-card-foreground shadow-xs">
       {posts.length === 0 ? (
         <p className="text-xs text-muted-foreground">No blog posts yet.</p>
       ) : (
@@ -105,15 +97,6 @@ export default function LatestBlogsWidget() {
           ))}
         </div>
       )}
-
-      {/* Read More Button */}
-      <Link
-        href="/blog"
-        className="mt-4 flex items-center justify-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 transition-colors py-2 border-t border-border"
-      >
-        Read More Blogs
-        <ArrowRight className="w-3 h-3" />
-      </Link>
     </div>
   );
 }

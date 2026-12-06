@@ -1,52 +1,37 @@
-import { defineField, defineType } from 'sanity'
+import { defineField, defineType } from "sanity";
 
-export default defineType({
-  name: 'post',
-  title: 'Post',
-  type: 'document',
+/**
+ * A blog post. Publishing is Sanity's own draft and publish, so there is no published flag: a
+ * draft is not readable by the site, which reads the published perspective only.
+ */
+export const post = defineType({
+  name: "post",
+  title: "Posts",
+  type: "document",
   fields: [
+    defineField({ name: "title", title: "Title", type: "string", validation: (rule) => rule.required() }),
     defineField({
-      name: 'title',
-      title: 'Title',
-      type: 'string',
+      name: "slug",
+      title: "Slug",
+      type: "slug",
+      description: "The address of the post: /blog/the-slug.",
+      options: { source: "title", maxLength: 96 },
+      validation: (rule) => rule.required(),
     }),
+    defineField({ name: "summary", title: "Summary", type: "text" }),
+    defineField({ name: "coverImage", title: "Cover image", type: "image" }),
+    defineField({ name: "tags", title: "Tags", type: "array", of: [{ type: "string" }] }),
+    defineField({ name: "publishedAt", title: "Published at", type: "datetime" }),
     defineField({
-      name: 'slug',
-      title: 'Slug',
-      type: 'slug',
-      options: { source: 'title', maxLength: 96 },
+      name: "body",
+      title: "Body",
+      type: "text",
+      description: "Markdown, rendered by the site's own Markdown renderer.",
+      rows: 30,
     }),
-    defineField({
-      name: 'publishedAt',
-      title: 'Published at',
-      type: 'datetime',
-    }),
-    defineField({
-      name: 'summary',
-      title: 'Summary',
-      type: 'text',
-    }),
-    defineField({
-      name: 'mainImage',
-      title: 'Main image',
-      type: 'image',
-      options: { hotspot: true },
-    }),
-    defineField({
-      name: 'body',
-      title: 'Body',
-      type: 'array',
-      of: [
-        { type: 'block' },
-        { type: 'image' },
-        {
-          type: 'code',
-          options: {
-            withFilename: true
-          }
-        }
-      ],
-    }),
-
   ],
-})
+  orderings: [
+    { name: "publishedAtDesc", title: "Newest first", by: [{ field: "publishedAt", direction: "desc" }] },
+  ],
+  preview: { select: { title: "title", subtitle: "publishedAt", media: "coverImage" } },
+});

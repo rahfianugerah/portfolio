@@ -1,183 +1,330 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@heroui/styles";
+
+@plugin "@tailwindcss/typography";
+
+/* Matches the .dark class next-themes puts on <html>, and everything under it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * The palette, as full colours, so HeroUI components read the same variables the site does.
+ *
+ * HeroUI v3 reads --background, --foreground, --border, --muted, and --accent directly, and two
+ * of those mean something else to it: its --muted is a grey for text, and its --accent is the
+ * colour behind focus rings. Those two keep HeroUI's meaning here, set to grey and to black, and
+ * the surfaces this site calls muted and accent carry names of their own. The consulting site
+ * declares the same palette the same way.
+ *
+ * Unlayered on purpose: HeroUI declares its theme inside a cascade layer, and a declaration
+ * outside every layer wins over it whatever the selector.
+ */
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(210 11.1% 3.53%);
+
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(210 11.1% 3.53%);
+
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(210 11.1% 3.53%);
+
+  --primary: hsl(0 0% 9%);
+  --primary-foreground: hsl(0 0% 98%);
+
+  --secondary: hsl(0 0% 96.1%);
+  --secondary-foreground: hsl(0 0% 9%);
+
+  --muted-surface: hsl(0 0% 96.1%);
+  --muted-foreground: hsl(0 0% 45.1%);
+
+  --accent-surface: hsl(0 0% 96.1%);
+  --accent-surface-foreground: hsl(0 0% 9%);
+
+  --destructive: hsl(0 84.2% 60.2%);
+  --destructive-foreground: hsl(0 0% 98%);
+
+  --border: hsl(0 0% 89.8%);
+  --input: hsl(0 0% 89.8%);
+  --ring: hsl(0 0% 3.9%);
+
+  --radius: 0.5rem;
+
+  /* HeroUI's own variables, in the same black, white, and greys. */
+  --muted: var(--muted-foreground);
+  --accent: var(--foreground);
+  --accent-foreground: var(--background);
+  --focus: var(--foreground);
+  --link: var(--foreground);
+  --surface: var(--card);
+  --surface-foreground: var(--card-foreground);
+  --surface-secondary: var(--muted-surface);
+  --surface-secondary-foreground: var(--foreground);
+  --surface-tertiary: hsl(0 0% 91%);
+  --surface-tertiary-foreground: var(--foreground);
+  --overlay: var(--popover);
+  --overlay-foreground: var(--popover-foreground);
+  --default: var(--muted-surface);
+  --default-foreground: var(--foreground);
+  --separator: var(--border);
+}
+
+/* Dark is pitch black: the page, the cards, and the popovers all sit on #000. */
+.dark {
+  --background: hsl(0 0% 0%);
+  --foreground: hsl(0 0% 98%);
+
+  --card: hsl(0 0% 0%);
+  --card-foreground: hsl(0 0% 98%);
+
+  --popover: hsl(0 0% 0%);
+  --popover-foreground: hsl(0 0% 98%);
+
+  --primary: hsl(0 0% 98%);
+  --primary-foreground: hsl(0 0% 9%);
+
+  --secondary: hsl(0 0% 14.9%);
+  --secondary-foreground: hsl(0 0% 98%);
+
+  --muted-surface: hsl(0 0% 12%);
+  --muted-foreground: hsl(0 0% 63.9%);
+
+  --accent-surface: hsl(0 0% 12%);
+  --accent-surface-foreground: hsl(0 0% 98%);
+
+  --destructive: hsl(0 62.8% 30.6%);
+  --destructive-foreground: hsl(0 0% 98%);
+
+  --border: hsl(0 0% 14.9%);
+  --input: hsl(0 0% 14.9%);
+  --ring: hsl(0 0% 83.1%);
+
+  --surface-tertiary: hsl(0 0% 16%);
+}
+
+@theme inline {
+  /*
+   * Google Sans arrives through the stylesheet link in app/layout.tsx, with Inter from next/font
+   * behind it. The next/font variables carry their own names: were Inter's called --font-sans,
+   * this theme variable would refer to itself and the whole stack would be thrown away.
+   */
+  --font-sans:
+    "Google Sans", var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  --font-mono:
+    var(--font-source-code), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* After HeroUI's own theme, so these names win. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted-surface);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent-surface);
+  --color-accent-foreground: var(--accent-surface-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+/* Magic UI's shiny text and marquee. Inline, so an animation that reads a variable, such
+   as the marquee's var(--duration), resolves it on the element rather than on :root, where it is
+   not set and the whole value would be thrown away. */
+@theme inline {
+  --animate-shiny-text: shiny-text 8s infinite;
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+
+  @keyframes shiny-text {
+    0%,
+    90%,
+    100% {
+      background-position: calc(-100% - var(--shiny-width)) 0;
+    }
+    30%,
+    60% {
+      background-position: calc(100% + var(--shiny-width)) 0;
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+
+  @keyframes marquee-vertical {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+}
+
+/* A band that runs past the centred column to both edges of the screen. */
+@utility bleed {
+  margin-inline: calc(50% - 50vw);
+}
 
 @layer base {
-    :root {
-      --background: 0 0% 100%;
-      --foreground: 210 11.1% 3.53%;
-
-      --card: 0 0% 100%;
-      --card-foreground: 210 11.1% 3.53%;
-
-      --popover: 0 0% 100%;
-      --popover-foreground: 210 11.1% 3.53%;
-
-      --primary: 0 0% 9%;
-      --primary-foreground: 0 0% 98%;
-
-      --secondary: 0 0% 96.1%;
-      --secondary-foreground: 0 0% 9%;
-
-      --muted: 0 0% 96.1%;
-      --muted-foreground: 0 0% 45.1%;
-
-      --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-
-      --destructive: 0 84.2% 60.2%;
-      --destructive-foreground: 0 0% 98%;
-
-      --border: 0 0% 89.8%;
-      --input: 0 0% 89.8%;
-      --ring: 0 0% 3.9%;
-
-      --radius: 0.5rem;
-    }
-
-    .dark {
-      --background: 210 11.1% 3.53%;
-      --foreground: 0 0% 98%;
-
-      --card: 210 11.1% 3.53%;
-      --card-foreground: 0 0% 98%;
-
-      --popover: 210 11.1% 3.53%;
-      --popover-foreground: 0 0% 98%;
-
-      --primary: 0 0% 98%;
-      --primary-foreground: 0 0% 9%;
-
-      --secondary: 0 0% 14.9%;
-      --secondary-foreground: 0 0% 98%;
-
-      --muted: 0 0% 14.9%;
-      --muted-foreground: 0 0% 63.9%;
-
-      --accent: 0 0% 14.9%;
-      --accent-foreground: 0 0% 98%;
-
-      --destructive: 0 62.8% 30.6%;
-      --destructive-foreground: 0 0% 98%;
-
-      --border: 0 0% 14.9%;
-      --input: 0 0% 14.9%;
-      --ring: 0 0% 83.1%;
-    }
-  .theme {
-        --animate-shiny-text: shiny-text 8s infinite;
-    }
+  /* Every paragraph is justified. A centred one says so with text-center, which wins. */
+  p {
+    text-align: justify;
+    hyphens: auto;
   }
+}
 
-  @layer base {
-    * {
-      @apply border-border;
-    }
-    body {
-      @apply bg-background text-foreground;
-    }
+@layer components {
+  /* HeroUI sets these in its muted utility, which on this site names a surface. */
+  .card__description,
+  .separator__content {
+    color: var(--muted);
   }
+}
 
+@layer utilities {
   h3 code {
-    @apply !text-lg md:!text-xl;
+    @apply text-lg! md:text-xl!;
   }
 
   pre {
-    @apply !px-0 rounded-lg overflow-x-auto py-4
+    @apply px-0! rounded-lg overflow-x-auto py-4;
   }
 
   pre [data-line] {
-    @apply px-4
+    @apply px-4;
   }
 
   code {
-    @apply text-sm md:text-base !leading-loose;
+    @apply text-sm md:text-base leading-loose!;
   }
 
   pre > code {
     counter-reset: line;
   }
 
-  code[data-theme*=" "],
-  code[data-theme*=" "] span {
-    color: var(--shiki-light);
-    background-color: var(--shiki-light-bg);
+  * {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE 10+ */
   }
 
-  @media (prefers-color-scheme: dark) {
-    code[data-theme*=" "],
-    code[data-theme*=" "] span {
-      color: var(--shiki-dark);
-      background-color: var(--shiki-dark-bg);
-    }
+  *::-webkit-scrollbar {
+    display: none; /* Safari & Chrome */
   }
+}
 
-  /* code[data-line-numbers] {
-    counter-reset: line;
-  }
+/* A README lays itself out with the align attribute, which GitHub honours. Any author rule
+   outranks a presentational attribute, the justified paragraphs included, so it is restated.
+   Badges and inline images sit on the line, as on GitHub, not in typography's block margins. */
+.readme [align="center"] {
+  text-align: center;
+}
 
-  code[data-line-numbers] > [data-line]::before {
-    counter-increment: line;
-    content: counter(line);
-    @apply inline-block w-4 mr-4 text-right text-gray-500;
-  }
-
-  code {
-    counter-reset: line;
-  }
-
-  code > [data-line]::before {
-  counter-increment: line;
-  content: counter(line);
-
-  display: inline-block;
-  width: 1rem;
-  margin-right: 2rem;
+.readme [align="right"] {
   text-align: right;
-  color: gray;
 }
 
-code[data-line-numbers-max-digits="2"] > [data-line]::before {
-  width: 2rem;
+.readme [align="left"] {
+  text-align: left;
 }
 
-code[data-line-numbers-max-digits="3"] > [data-line]::before {
-  width: 3rem;
-} */
-
-* {
-  scrollbar-width: none;            /* Firefox */
-  -ms-overflow-style: none;         /* IE 10+ */
-}
-*::-webkit-scrollbar {
-  display: none;                    /* Safari & Chrome */
+.readme img {
+  display: inline;
+  max-width: 100%;
+  margin-block: 0;
 }
 
-@theme inline {
-  @keyframes shiny-text {
-  0%, 90%, 100% {
-    background-position: calc(-100% - var(--shiny-width)) 0;
-        }
-  30%, 60% {
-    background-position: calc(100% + var(--shiny-width)) 0;
-        }
-    }
+.readme img[align="right"] {
+  float: right;
+  margin-left: 1rem;
 }
 
-@keyframes shiny-text {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
+.readme img[align="left"] {
+  float: left;
+  margin-right: 1rem;
+}
+
+/* Reduced motion skips the terminal overlays, the intro and /project's. Unlayered, this beats the
+   overlay's own display utility. */
+@media (prefers-reduced-motion: reduce) {
+  .terminal-overlay {
+    display: none;
   }
 }
 
-.animate-shiny-text {
-  animation: shiny-text 2s linear infinite;
+/* The beacon on the globe's Jakarta marker. cobe 2 publishes a marker that has an id as the CSS
+   anchor --cobe-<id>, and sets --cobe-visible-<id> on :root while that marker faces the reader.
+   The value it sets is deliberately invalid, so opacity and scale fall to their initial values,
+   fully shown, and back to the fallback, hidden, once cobe removes it. A browser without anchor
+   positioning shows no beacon rather than one in the wrong place. */
+.globe-beacon {
+  position: absolute;
+  position-anchor: --cobe-jakarta;
+  left: anchor(center);
+  top: anchor(center);
+  opacity: var(--cobe-visible-jakarta, 0);
+  scale: var(--cobe-visible-jakarta, 0.6);
+  transition:
+    opacity 300ms ease-out,
+    scale 300ms ease-out;
+  pointer-events: none;
+}
+
+@supports not (anchor-name: --globe) {
+  .globe-beacon {
+    display: none;
+  }
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  /* HeroUI's base sets the body in its small size; the site's own scale starts at 16px. */
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
 /* Hide the default floating reCAPTCHA v3 badge (inline branding is shown instead) */
 .grecaptcha-badge {
   visibility: hidden !important;
+}
+
+/* With CopyGuard: text and media resist selection and dragging, except where a visitor types or
+   reads code. A deterrent only, as copy-guard.tsx says. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable="true"],
+pre,
+code {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+img,
+video {
+  -webkit-user-drag: none;
 }

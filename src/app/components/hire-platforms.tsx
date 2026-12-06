@@ -1,73 +1,30 @@
-"use client";
-
 import Image from "next/image";
-import { cn } from "@/lib/utils";
-import {
-  SiUpwork,
-  SiFreelancer,
-  SiIndeed,
-} from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa";
+import { SiFreelancer, SiIndeed, SiUpwork } from "react-icons/si";
 
-type Platform = {
-  name: string;
-  url: string;
-  icon?: React.ComponentType<{ className?: string }>;
-  imagePath?: string;
-  color: string;
+import type { HirePlatform } from "@/lib/content";
+import { cn } from "@/lib/utils";
+
+// The studio stores an icon by name. A platform with none, or one react-icons does not draw,
+// shows its initial instead.
+const PLATFORM_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
+  linkedin: FaLinkedin,
+  upwork: SiUpwork,
+  freelancer: SiFreelancer,
+  indeed: SiIndeed,
 };
 
-const HIRE_PLATFORMS: Platform[] = [
-    {
-    name: "LinkedIn",
-    url: "https://linkedin.com/in/rahfianugerah",
-    icon: FaLinkedin,
-    color: "hover:bg-blue-600/20 hover:text-blue-600",
-  },
-  {
-    name: "Upwork",
-    url: "https://www.upwork.com/freelancers/~01fb77087e88137072?mp_source=share", // Replace with your Upwork profile
-    icon: SiUpwork,
-    color: "hover:bg-green-500/20 hover:text-green-500",
-  },
-  {
-    name: "Freelancer",
-    url: "https://www.freelancer.co.id/u/rahfiaan?sb=t", // Replace with your Freelancer profile
-    icon: SiFreelancer,
-    color: "hover:bg-blue-500/20 hover:text-blue-500",
-  },
-  {
-    name: "Indeed (Cannot share public URL, I will search the company name, just ask me if you want to hire me through this platform)",
-    url: "https://www.indeed.com", // Replace with your Indeed profile
-    icon: SiIndeed,
-    color: "hover:bg-sky-500/20 hover:text-sky-500",
-  },
+// A link comes from the dataset, so only a web link is ever rendered into an href.
+const SAFE_URL = /^https?:/i;
 
-  {
-    name: "Dealls (Cannot share public URL, I will search the company name, just ask me if you want to hire me through this platform)",
-    url: "dealls.com", // Replace with your Dealls profile
-    imagePath: "/dealls-platform.jpg",
-    color: "hover:bg-purple-500/20 hover:text-purple-500",
-  },
-  {
-    name: "JobStreet (Buggy platform, I will search the company name, just ask me if you want to hire me through this platform)",
-    url: "https://id.jobstreet.com/profiles/naufalrahfi-anugerah-C5b5Q4rcVV", // Replace with your JobStreet profile
-    imagePath: "/jobstreet-platform.png",
-    color: "hover:bg-orange-500/20 hover:text-orange-500",
-  },
-  {
-    name: "Glints (Cannot share public URL, I will search the company name, just ask me if you want to hire me through this platform)",
-    url: "https://www.glints.com", // Replace with your Glints profile
-    imagePath: "/glints-platform.jpg",
-    color: "hover:bg-red-500/20 hover:text-red-500",
-  },
-];
+/** The platforms Rahfi can be hired through, as listed in the studio. */
+export default function HirePlatforms({ platforms }: { platforms: HirePlatform[] }) {
+  const listed = platforms.filter((platform) => SAFE_URL.test(platform.url));
 
-export default function HirePlatforms() {
   return (
-    <div className="rounded-lg border border-border bg-card p-6 text-card-foreground shadow-sm h-full flex flex-col">
+    <div className="rounded-lg border border-border bg-card p-6 text-card-foreground shadow-xs h-full flex flex-col">
       <div className="mb-6">
-        <h2 className="text-2xl font-bebas text-foreground mb-2">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground mb-2">
           Where To Hire Me
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -76,12 +33,12 @@ export default function HirePlatforms() {
       </div>
 
       <div className="flex flex-col gap-2 flex-1">
-        {HIRE_PLATFORMS.map((platform) => {
-          const Icon = platform.icon;
+        {listed.map((platform) => {
+          const Icon = platform.icon ? PLATFORM_ICON[platform.icon] : undefined;
 
           return (
             <a
-              key={platform.name}
+              key={platform.id}
               href={platform.url}
               target="_blank"
               rel="noopener noreferrer"
@@ -91,31 +48,27 @@ export default function HirePlatforms() {
                 "text-muted-foreground",
                 "transition-all duration-200",
                 "hover:border-border/50",
-                platform.color,
-                platform.url === "#" && "opacity-50 cursor-not-allowed"
+                "hover:bg-foreground/10 hover:text-foreground"
               )}
               aria-label={`Hire me on ${platform.name}`}
               title={platform.name}
-              onClick={(e) => {
-                if (platform.url === "#") {
-                  e.preventDefault();
-                }
-              }}
             >
               {/* Icon or Image */}
-              <div className="flex items-center justify-center h-8 w-8 flex-shrink-0">
-                {Icon ? (
-                  <Icon className="h-5 w-5" />
-                ) : platform.imagePath ? (
-                  <div className="relative h-8 w-8">
+              <div className="flex items-center justify-center h-8 w-8 shrink-0">
+                {platform.logo ? (
+                  // Brand logos are drawn for a light ground, so the dark theme keeps a white backing.
+                  <div className="relative h-8 w-8 overflow-hidden rounded-md bg-white">
+                    {/* The slot is 32 px, so the CDN sends twice that for sharp screens, not the full upload. */}
                     <Image
-                      src={platform.imagePath}
+                      src={`${platform.logo}?w=64&auto=format`}
                       alt={`${platform.name} logo`}
                       fill
-                      className="object-contain rounded-md"
+                      className="object-contain"
                       sizes="32px"
                     />
                   </div>
+                ) : Icon ? (
+                  <Icon className="h-5 w-5" />
                 ) : (
                   <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center text-xs font-bold">
                     {platform.name.charAt(0)}
