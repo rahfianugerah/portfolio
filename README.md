@@ -100,7 +100,7 @@ The route handlers the pages call, all on this site:
 
 ## Configuration
 
-Every variable the project reads. Names only, never a real value; see [[env.rules.md]]. Set them in `.env.local` and, for production, in Vercel. A route whose variable is missing answers 503 with a sentence rather than failing the build.
+Every variable the project reads. Names only, never a real value. Set them in `.env.local` and, for production, in Vercel. [[AGENTS.md]] sets out how agents handle them. A route whose variable is missing answers 503 with a sentence rather than failing the build.
 
 | Variable | Required | Secret | Description |
 | :- | :- | :- | :- |

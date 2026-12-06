@@ -112,7 +112,7 @@ Delete any existing `A`, `AAAA`, or `CNAME` record on those two hosts first, bec
 
 ### 6. Environment variables
 
-Under **Settings > Environment Variables**, or with `vercel env add <NAME> production`, make these changes for **Production**. `dev` is not deployed, so there is no preview environment to fill. What each new variable holds, and where its value comes from, is in `.env.example`. A value is never written into a document, per [[env.rules.md]].
+Under **Settings > Environment Variables**, or with `vercel env add <NAME> --environment production`, make these changes for **Production**. The CLI then asks for a type: Secret for a secret, Config for the rest. `dev` is not deployed, so there is no preview environment to fill. What each new variable holds, and where its value comes from, is in `.env.example`. A value is never written into a document, and the full variable list is in [[README.md]].
 
 **Add these first, before the merge.** The old site ignores names it does not read, so adding them changes nothing it does.
 
