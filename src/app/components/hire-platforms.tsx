@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { FaLinkedin } from "react-icons/fa";
 import { SiFreelancer, SiIndeed, SiUpwork } from "react-icons/si";
 
@@ -54,7 +55,19 @@ export default function HirePlatforms({ platforms }: { platforms: HirePlatform[]
             >
               {/* Icon or Image */}
               <div className="flex items-center justify-center h-8 w-8 shrink-0">
-                {Icon ? (
+                {platform.logo ? (
+                  // Brand logos are drawn for a light ground, so the dark theme keeps a white backing.
+                  <div className="relative h-8 w-8 overflow-hidden rounded-md bg-white">
+                    {/* The slot is 32 px, so the CDN sends twice that for sharp screens, not the full upload. */}
+                    <Image
+                      src={`${platform.logo}?w=64&auto=format`}
+                      alt={`${platform.name} logo`}
+                      fill
+                      className="object-contain"
+                      sizes="32px"
+                    />
+                  </div>
+                ) : Icon ? (
                   <Icon className="h-5 w-5" />
                 ) : (
                   <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center text-xs font-bold">

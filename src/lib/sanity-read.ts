@@ -37,12 +37,15 @@ function client(target: Target): SanityClient {
 const IMAGE_REF = /^image-(.+)-(\d+x\d+)-([a-z0-9]+)$/;
 const FILE_REF = /^file-(.+)-([a-z0-9]+)$/;
 
+/** Where every asset address starts. */
+export const SANITY_CDN = "https://cdn.sanity.io/";
+
 /** The CDN address of an asset, built from its reference with no second request. */
 function assetUrl({ projectId, dataset }: Target, ref: string): string | null {
   const image = IMAGE_REF.exec(ref);
-  if (image) return `https://cdn.sanity.io/images/${projectId}/${dataset}/${image[1]}-${image[2]}.${image[3]}`;
+  if (image) return `${SANITY_CDN}images/${projectId}/${dataset}/${image[1]}-${image[2]}.${image[3]}`;
   const file = FILE_REF.exec(ref);
-  if (file) return `https://cdn.sanity.io/files/${projectId}/${dataset}/${file[1]}.${file[2]}`;
+  if (file) return `${SANITY_CDN}files/${projectId}/${dataset}/${file[1]}.${file[2]}`;
   return null;
 }
 

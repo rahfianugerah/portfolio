@@ -1,4 +1,4 @@
-import { readDocuments, type Row } from "@/lib/sanity-read";
+import { readDocuments, SANITY_CDN, type Row } from "@/lib/sanity-read";
 
 /**
  * Every piece of content the site renders, read from the published documents in Sanity.
@@ -144,11 +144,14 @@ function documents(type: string): Promise<Row[]> {
   return readDocuments([type]);
 }
 
-// The studio saves what was typed, so a field can be missing or empty. These three read one
+// The studio saves what was typed, so a field can be missing or empty. Each of these reads one
 // defensively, which is the job coalesce() did in every query this replaced.
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
 const optional = (value: unknown): string | null =>
   typeof value === "string" && value ? value : null;
+// A plain string written through the API would otherwise load from any host in a visitor's browser.
+const sanityImage = (value: unknown): string | null =>
+  typeof value === "string" && value.startsWith(SANITY_CDN) ? value : null;
 const list = <T = string>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
 /** Studio order first, then a name, so rows at the same position do not shuffle between reads. */
@@ -199,8 +202,10 @@ export type HirePlatform = {
   id: string;
   name: string;
   url: string;
-  /** Which icon the contact page draws. Null shows the name's first letter. */
+  /** Which icon the contact page draws. Null shows the logo, or with none, the name's first letter. */
   icon: string | null;
+  /** The platform's own logo, an image address. When set it replaces the icon. */
+  logo: string | null;
 };
 
 /** Where Rahfi can be hired, in the studio's order. */
@@ -210,6 +215,7 @@ export async function getHirePlatforms(): Promise<HirePlatform[]> {
     name: text(data.name),
     url: text(data.url),
     icon: optional(data.icon),
+    logo: sanityImage(data.logo),
   }));
 }
 

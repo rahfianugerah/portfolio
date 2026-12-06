@@ -296,8 +296,9 @@ const hirePlatform = documentType(
         { value: "freelancer", label: "Freelancer" },
         { value: "indeed", label: "Indeed" },
       ],
-      { description: "Leave it on Choose to show the name's first letter instead." },
+      { description: "Leave it on Choose to show the logo, or with no logo, the name's first letter." },
     ),
+    image("logo", "Logo", { description: "Shown instead of the icon when set." }),
   ],
   by("name"),
 );
