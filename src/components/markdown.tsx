@@ -36,7 +36,7 @@ export default function Markdown({ children }: { children: string }) {
           }
           return <CodeBlock value={{ code: source.replace(/\n$/, ""), language }} />;
         },
-        // A post's images are bucket URLs of any size, so they stay plain img elements and
+        // A post's images are CDN URLs of any size, so they stay plain img elements and
         // load lazily rather than going through next/image.
         img: ({ node, alt, ...attributes }) => {
           void node;

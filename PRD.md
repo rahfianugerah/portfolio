@@ -89,12 +89,11 @@ No change. Nothing about what the site reads or writes moves:
 
 The question this document opened with - the licence and provenance of the engraved display face - is answered, and the terms it turned out to carry are recorded under Constraints.
 
-
 # PRD Phase 2: Full-Width Layout and Top Navigation
 
-**Owner:** Naufal Rahfi Anugerah
-**Date:** 2026-08-26
-**Status:** Built on `dev` on 2026-09-15 as a full-width landing page. The navigation kept its existing routes, and `/experience` stayed as the full history behind the home page's list
+- **Owner:** Naufal Rahfi Anugerah
+- **Date:** 2026-08-26
+- **Status:** Built on `dev` on 2026-09-15 as a full-width landing page. The navigation kept its existing routes, and `/experience` stayed as the full history behind the home page's list
 
 ## Problem
 
@@ -146,12 +145,11 @@ The same four as Phase 1. This phase matters most to the **prospective client an
 
 - **Does the writing section keep its `/blog` URL, or move to `/writing` to match its label?** Moving is tidier but changes published URLs, so it needs redirects. Owner to decide; the recommendation is to move and redirect, so no existing link breaks.
 
-
 # PRD Phase 3: One CMS, and a Schema With a History
 
-**Owner:** Naufal Rahfi Anugerah
-**Date:** 2026-09-06
-**Status:** Approved and built. Supersedes the Google Cloud Storage media CMS described in the version of this phase dated 2026-08-26.
+- **Owner:** Naufal Rahfi Anugerah
+- **Date:** 2026-09-06
+- **Status:** Approved and built. Supersedes the Google Cloud Storage media CMS described in the version of this phase dated 2026-08-26. Its choice of Sanity was reversed by Phase 4, and Sanity was chosen again by Phase 6, which is the phase that describes the system as it runs.
 
 ## Problem
 
@@ -221,179 +219,121 @@ They are Sanity assets on Sanity's CDN: server-generated names that cannot be gu
 
 # PRD Phase 4: A Studio of My Own
 
-**Owner:** Naufal Rahfi Anugerah
-**Date:** 2026-10-05
-**Status:** Approved by the owner on 2026-10-05, with the changes recorded below, and built on `dev`. It supersedes the Sanity decision recorded in Phase 3.
+- **Owner:** Naufal Rahfi Anugerah
+- **Date:** 2026-10-05
+- **Status:** Superseded by Phase 6 on 2026-12-06. Kept as the record of why content left Sanity once, and why it came back.
 
 ## Problem
 
-Everything both sites show, and the keys their assistants run on, live in places shaped for someone else's workflow.
+Content, files, and the assistant's keys lived in places shaped for someone else's workflow.
 
-- **Posts are not written the way the owner writes.** The owner writes in Markdown. Today a post has to be re-entered into Sanity's block editor, so drafting and publishing happen in two different formats.
-- **Files have no home.** Images are attached one at a time inside individual documents. There is no single place to see every file, drag a batch in, or replace one, the way a drive works.
-- **Changing the model costs two deploys.** The model name and its key are environment variables in two Vercel projects, named after one provider (`OLLAMA_*`). Switching model or rotating the key means editing both projects and redeploying both sites.
-- **Both sites depend on a hosted CMS the owner does not control.** `rahfi.pro` and `consulting.rahfi.pro` read the same Sanity dataset, so its plan, its limits, and its interface bound both.
+- **Posts are not written the way the owner writes.** The owner writes in Markdown, and Sanity's block editor wanted them re-entered.
+- **Files had no home.** Images were attached one at a time inside individual documents, with no single place to see every file.
+- **Changing the model cost two deploys.** The model name and its key were environment variables in two Vercel projects, named after one provider.
+- **Both sites depended on a hosted CMS the owner did not control.** Its plan and its limits bound both.
 
-The cost is friction on the three things the owner does most: writing, adding files, and changing the assistant. Each one leaves the owner's own tools for a third party's.
+## What Was Decided
 
-## Users
+The owner chose a private studio of their own, a FastAPI backend behind both sites, Supabase for the content, and Google Cloud Storage for files, and removed Sanity from both repositories at once. Posts became Markdown, and the model, mail, and storage credentials moved into the studio. None of that runs any more: Phase 5 moved the pieces to other hosts, and Phase 6 retired them.
 
-- **Naufal Rahfi Anugerah**, the only person who will ever sign in. Writes posts, uploads files, edits content, and rotates keys, for both sites.
-- **Visitors to both sites**, indirectly: they read the posts, see the images, and talk to the assistants.
+## What Stayed True
 
-## What Is Built
-
-Once this exists, the owner can:
-
-- **Sign in to one private studio at `/studio`** with a password of the owner's own choosing, and run both sites from it. It works as a personal SaaS: one account, one panel, two sites. The account is one row in Supabase, created by hand.
-- **Recover a forgotten password with a six-digit code** sent to the address in that row and to no other. A request can neither choose the address nor learn it. The same code is how the first password is set.
-- **Change where mail is sent from** in the studio, alongside the model and storage credentials.
-- **Write a post in Markdown**, either typed in the studio with a live preview or dropped in as a `.md` file, and publish it to `rahfi.pro/blog` with no commit, build, or deploy. A post can be saved as a draft first.
-- **Manage files the way Google Drive works**: folders, drag-and-drop upload of one file or many, preview, rename, move, and delete, for images and Markdown files alike, stored in Google Cloud Storage.
-- **Edit every kind of content either site shows today**: the profile, roles, education, achievements, certificates, projects, services, client engagements, counters, quotes, moments, organizations, skill groups, and page metadata.
-- **Set the assistant's model and key from the studio**, under provider-neutral names, `LLM_MODEL` and `LLM_API_KEY`. Both assistants, Ashley on the portfolio and the consulting assistant, use the new value on their next answer, with no redeploy.
-- **Add the Google Cloud Storage service-account key through the studio** when it is needed, never through a file in the repository or an environment file.
-- **Change one thing once and see it on both sites**, because `consulting.rahfi.pro` reads from the same store.
-- **Edit the consulting site's services, principles, and process steps in the studio**, as its pricing already is. Zoey, the consulting assistant, runs in the backend beside Ashley and answers from those same documents.
-- **Run each site with one setting and no secret.** Each site's deployment holds only the backend's address. Every key either site once held lives in the backend's deployment or in the studio, so rotating one never touches a site.
-
-Sanity is removed from both repositories, entirely and at once, at the owner's direction.
-
-A visitor, meanwhile, sees two things change:
-
-- **Neither site has an icon.** No favicon is served, and a browser is told not to ask for one.
+- **Posts are Markdown.** A post's body is Markdown, rendered by the site's own renderer.
+- **One store feeds both sites.** `rahfi.pro` and `consulting.rahfi.pro` read the same content, so a change made once shows on both.
 - **Crawlers that identify themselves as AI collectors or scraping tools are refused.** Search engines and link previews are not, because the sites are meant to be found and shared.
-
-## What Is Not Built
-
-- **No guarantee against copying.** A page a visitor can read is a page a program can read. What is built refuses crawlers that announce themselves; a scraper that pretends to be a browser is not stopped, and nothing served to the public can stop it.
-- **No second account, roles, invitations, or public sign-up.** One owner, one row. There is no sign-up route.
-- **No magic link.** Phase 3 chose one so that no password would exist. The owner prefers a password, so there is one, stored as the house standard requires.
-- **No rich-text editor.** Markdown with a preview, and nothing else. A WYSIWYG editor is the format problem this phase removes.
-- **No revision history, scheduled publishing, or collaborative editing.** A post is a draft or published.
-- **No sharing model.** The file manager looks and behaves like Drive for upload and organisation. It has no share links, permissions, or comments.
-- **No way to read a saved key back.** A credential can be replaced or removed. After saving, the studio shows only that one is set, never the value.
-- **Not every secret can live in the studio.** The deployment must still hold the credential the studio itself uses to reach its database. A vault cannot hold the key that opens it.
-- **No continuous sync with Sanity.** Existing content is copied across once, from a button in the studio, and nothing keeps the two in step.
-- **The GitHub token and both reCAPTCHA keys stay in an environment, the backend's.** Only the model, mail, and storage credentials moved into the studio, and neither site holds any of them.
-- **No forwarding through the site.** The portfolio used to pass `/api` on to the backend and vouch for each visitor's address with a key it shared with the backend. The browser now calls the backend at its own address, so neither the forwarding nor the shared key exists.
-
-## Success Measure
-
-- A Markdown post written or dropped into `/studio` is readable at `rahfi.pro/blog` within one minute, with no commit and no deploy.
-- A batch of images dragged into the file manager can be used on either site with no commit.
-- Changing `LLM_MODEL` in the studio changes the model both assistants answer with on the next message, with no redeploy of either site.
-- A saved credential's value appears in no browser response, no page source, and no log line.
-- An unauthenticated request to any studio page or studio action is refused, and so is a signed-in request from any account other than the owner's.
-- Neither repository depends on Sanity, and no deployment reads a `SANITY_*` or `OLLAMA_*` variable.
-- After the one-time import, neither site shows an empty section that had content before it.
-- A request announcing itself as a known AI crawler receives a refusal from either site, and a search engine's crawler does not.
-- A dump of the database yields no password and no credential that can be used without the deployment's key.
-- Each site's deployment holds exactly one environment variable, the backend's address, and a search of either site's code finds no other variable read.
-
-## Constraints
-
-- **Platforms set by the owner:** Supabase for the account and the data, Google Cloud Storage for files, Markdown for posts, Vercel for hosting, and FastAPI for the backend. Both sites are Next.js on Vercel.
-- **The backend is FastAPI, at the owner's direction.** The draft of this phase argued against a second runtime. The owner chose one, so the cost it named is accepted: one more runtime to deploy. Since 2026-10-05 every page, including one rendered while a site is built, reads published content from the backend, so the backend has to be up whenever either site builds.
-- **Each site holds one environment variable, decided by the owner on 2026-10-05.** Both sites hold only `BACKEND_URL`, which is not a secret, and a visitor's browser calls the backend at that address itself. The published reads, the visitor analytics, the GitHub statistics, and Zoey moved into the backend; the database keys, the GitHub token, and the reCAPTCHA keys went with them, and the key the sites shared with the backend was removed. No secret remains in either site.
-- **The backend lives on its own branches, decided by the owner on 2026-10-05 after the first build.** `backend-main` and `backend-dev` hold it, with a Vercel deployment of its own, and the site's branches, `main` and `dev`, hold the frontend only.
-- **Only `main` and `backend-main` deploy.** Neither `dev` nor `backend-dev` is deployed.
-- **Storing a service-account key in the studio departs from `secret.rules.md`.** That standard wants such a key in a secret manager, and prefers no key at all. It is stored here at the owner's direction: encrypted at rest, decrypted only on the server, never sent to a browser, and recorded as a decision rather than a drift.
-- **This reverses the Phase 3 decision.** Phase 3 removed a Google Cloud Storage CMS in favour of Sanity, citing two CMSs, two sign-in paths, and the service-account key. This phase answers the first two by retiring Sanity entirely rather than running both, and the third by encryption.
-- **A password is hashed, never encrypted, and then sealed**, exactly as `security.rules.md` sets out: an Argon2id digest, with AES-256-GCM over the digest under a key that is not in the database.
-- **The account is a row of this project's own, which departs from `auth.rules.md`.** That standard forbids a bespoke account table. One exists here at the owner's direction, for a single owner, behind one swappable check. The browser still holds an `HttpOnly` cookie and nothing else, and every studio request is checked on the server, not only redirected by the page.
-- **Uploads are checked by content, not by name or declared type,** and are size-limited. Rendered Markdown cannot run script.
-- **What visitors see stays public and fast.** The read path for published content is not behind authentication, and it is cached.
-- **The import runs before either site is promoted.** Sanity is removed in one step rather than one type at a time, so until the one-time import has run against a database, that database's sites are empty. `main` is not updated until it has.
-- **Migrations are forward-only and additive**, in `supabase/migrations/` on the backend branches, as Phase 3 set.
-- **Two repositories change:** the portfolio, on `dev` for the site and `backend-dev` for the backend, and the consulting site.
+- **Neither site has an icon.** No favicon is served, and a browser is told not to ask for one.
 - **No environment file is read, printed, or copied** by any tool or agent, per `env.rules.md`.
-
-## Data
-
-- **Supabase Postgres:** visitor analytics and the chat rate limit, as now. New: every content document both sites show, every post with its Markdown, the owner's account, its sessions and reset codes, and the stored credentials.
-- **Google Cloud Storage:** images, PDFs, and any Markdown file the owner keeps there.
-- **Secrets at rest:** the password digest, the model key, the mail password, and the service-account key. All sealed, all server-only.
-- **Personal data:** the resume's name, contact details, and employment history, as before; the owner's email address in the account row; and a one-way digest of a visitor's address in the rate limits.
-
-## Open Questions
-
-- **Keyless access to Google Cloud Storage?** Vercel can authenticate to Google Cloud without any key file, which is what `secret.rules.md` prefers and would remove the most dangerous secret entirely. Owner to decide whether it replaces the service-account key later.
-- **Does the resume download move into the studio?** Open since Phase 3. Owner to decide.
 
 # PRD Phase 5: One Cloud Behind Both Sites
 
-**Owner:** Naufal Rahfi Anugerah
-**Date:** 2026-10-18
-**Status:** Draft, awaiting the owner's approval. It replaces the draft of 2026-10-17, which kept the studio inside the portfolio. The database server is written up in `cloud/FLOW.md`, steps 22 to 29.
+- **Owner:** Naufal Rahfi Anugerah
+- **Date:** 2026-10-18
+- **Status:** Superseded by Phase 6 on 2026-12-06. Kept as the record of what was built between Phase 4 and Phase 6.
 
 ## Problem
 
-Four things that are separate products are tangled into two repositories and one site.
+Four things that were separate products were tangled into two repositories and one site: the backend shared a repository with the portfolio, the studio lived inside one of the two sites it ran, the CV had no place of its own, and the data sat on a hosted database whose plan and limits bound both sites.
 
-- **The backend shares a repository with the portfolio's frontend.** It lives on branches with no history in common with the site's, and the two Vercel projects tell each other apart by a variable each one sets. One merge in the wrong direction pours every file of one into the other, and each side's documentation spends its first warnings explaining the other's branches.
-- **The studio lives inside one of the two sites it runs.** It is at `rahfi.pro/studio`, and `consulting.rahfi.pro` sends its own `/studio` there. The control panel for both sites reads as a page of the portfolio, and there is no address that is simply the owner's console.
-- **The CV has no place of its own.** It is a social link named "CV", so replacing it means uploading a file and then editing a link, an open question since Phase 3.
-- **The data sits on Supabase.** Its plan, its limits, and its rules about idle projects bound both sites, which is the argument Phase 4 made against Sanity, while the owner now runs a server built, hardened, and backed up to hold it.
+## What Was Decided
+
+The owner split the work into four products, each in its own repository: the portfolio, the consulting site, a console, and one backend, and moved the database to a server of their own. Both sites also began to discourage copying: text and pictures resist selection, copying, dragging, and the context menu, except where a visitor types or reads code, and a client that does not behave like a browser is challenged before it reaches either site. The CV became an upload of its own on the profile.
+
+The backend, the console, the server, and the storage bucket are gone as of Phase 6. The repositories of the backend and the console are deleted.
+
+## What Stayed True
+
+- **The CV is a file of its own on the profile.** Replacing it is one upload, and the CV button and the dock read it from there.
+- **Both sites discourage copying and challenge bots**, as above. There is no protection against screenshots, and no lock against copying: a scraper driving a real browser still reads every word. Search engines are not challenged.
+- **The sites keep the same black, white, and grey design language**, and nothing about what either site shows changed.
+
+# PRD Phase 6: Sanity Behind Both Sites
+
+- **Owner:** Naufal Rahfi Anugerah
+- **Date:** 2026-12-06
+- **Status:** Approved by the owner, and built on `dev`. It supersedes Phase 4 and Phase 5, and it chooses Sanity again after Phase 3, with the Studio embedded in the portfolio. Amended by the owner on 2026-12-06: the Studio moved to its own origin, `studio.rahfi.pro/studio`, so that no script on `rahfi.pro` can read its sign-in token, and the import reads the Sanity export of 2026-09-06, because the old database server was emptied and switched off and no dump of it survives.
+
+## Problem
+
+Content, the two assistants, the contact form, and the visitor counts ran on a backend and a console that the owner hosts and keeps alive.
+
+- **The cost is a server and two applications to run.** A FastAPI backend on a Vercel function, a PostgreSQL database on a rented server, a storage bucket, and a console of their own, for one person editing one site and one practice.
+- **Every part is something to patch, back up, and keep reachable.** The sites render empty whenever the backend is down, because every page reads its content from it.
+- **A hosted CMS does the same job for less.** Sanity edits, stores, versions, and serves images and documents, and the owner already wrote the earlier version of this site on it.
 
 ## Users
 
-- **Naufal Rahfi Anugerah**, the only person who signs in. Edits both sites' posts, photographs, CV, skills, and every other piece of content, and applies every schema change.
-- **Visitors to both sites**, indirectly: they read what the console publishes, and notice only if it is slow or gone.
+- **Naufal Rahfi Anugerah**, the only person who signs in to the Studio. Edits both sites' content, posts, and images.
+- **Visitors to both sites**, indirectly: they read what the Studio publishes, talk to the assistants, and send a message.
 
 ## What Is Built
 
 Once this exists:
 
-- **Four products, each in a repository of its own and deployed on its own:** the portfolio, the consulting site, the console at `cloud.rahfi.pro`, and the one backend that both sites and the console call. No repository holds two products, so no merge can mix them.
-- **The console at `cloud.rahfi.pro` is where everything both sites show is edited**: posts, photographs and every other image, the CV, skills, and every other document type, along with the files, the credentials, and the password. It is an application of its own, not a page of the portfolio, and `rahfi.pro/studio` and `consulting.rahfi.pro/studio` send the owner there.
-- **The CV is an upload of its own on the profile.** Replacing it is one upload, and the portfolio's CV button and dock read it from there.
-- **One backend serves both sites and the console**, as it does today, under its own name.
-- **Every table both sites read and the console writes lives in the database on the owner's VPS**, which is never reachable from the internet. The backend reaches it through one narrow, authenticated path, with no change to how it reads or writes, and its settings are named for that path rather than for Supabase.
-- **The schema keeps coming from the backend's migrations**, applied as a job when its production branch moves, and before the code that needs them.
-- **Both sites discourage copying and challenge bots**, at the owner's direction on 2026-10-18. Text and pictures resist selection, copying, dragging, and the context menu, except where a visitor types or reads code, and a client that does not behave like a browser is challenged before it reaches either site.
+- **One Sanity project and dataset hold everything both sites show**: the nineteen content types and the posts, with every image and PDF. The schema and the Studio live in the portfolio only, at `studio.rahfi.pro/studio`. The consulting site reads the same dataset and defines no schema.
+- **A post is a Sanity document** with a Markdown body, published with Sanity's own draft and publish. There is no published flag.
+- **The portfolio has its own route handlers** for Ashley, the contact form, the visitor counts, and the GitHub card, and the browser calls them at a relative path on its own origin. `/api/content` and `/api/blog` keep serving client components.
+- **One Supabase project holds the visitor counts and the rate limiter.** `supabase/schema.sql` is the one file that creates them, safe to run again, and the consulting site calls the same limiter.
+- **Every secret is a variable of the site's own Vercel project**, read on the server when a request arrives. A route whose variable is missing answers 503 with a sentence. Only the two Sanity ids carry the `NEXT_PUBLIC_` prefix, because the Studio runs in the browser and both are public by design.
+- **The content moves once, from the Sanity export of 2026-09-06 into a new empty dataset**, with one script the owner runs and Sanity's own import. The import adds the resume edits of 2026-09-22, the hire platforms and the consulting copy the old database was seeded with, and every image in `portfolio-assets` that a document uses, attached to that document, and it removes the duplicated paragraphs from the blog posts. Documents keep their ids from the export, so the references between organizations, roles, and courses survive. The old database is gone with no dump, so anything edited only there after September 2026 is lost.
 
 ## What Is Not Built
 
-- **No change to what either site shows or how it looks**, beyond the CV button reading from its new place.
-- **No second backend.** The portfolio and the consulting site keep sharing one.
-- **No monorepo and no shared package.** The console copies the sites' look rather than importing it, as Phase 1 decided for the two sites.
-- **No new environment variable.** Each site still holds only the backend's address, and so does the console.
-- **No rewritten history.** The backend keeps its history in its new repository. The console starts afresh, and its earlier history stays readable in the portfolio's.
-- **No new data layer in the backend**, no direct database connection from Vercel, and no database port open to the internet.
-- **No files on the VPS.** They stay in the bucket they are in.
-- **No staging database, and no deletion of the Supabase project**, which stays untouched for a week as the way back.
-- **No move of anything off Vercel.**
-- **No protection against screenshots, and no lock against copying.** Nothing a web page does stops a screenshot, and View Source, reader mode, or a scraper driving a real browser still reads every word. Search engines are not challenged, so both sites can still be found.
+- **No backend, no console, no database server, and no storage bucket.** The repositories of the backend and the console are deleted, and nothing in the portfolio calls their addresses or reads `BACKEND_URL`.
+- **No sign-in of our own.** The Studio's sign-in is Sanity's. There is one editor, no roles, and no invitations.
+- **No second copy of the content.** The site has no fallback copy, so an unreachable Sanity renders an empty section and the console says why.
+- **No continuous sync with the old system.** Existing content is copied once, and nothing keeps the two in step.
+- **No change to what either site shows or how it looks.**
+- **No schema in the consulting site**, and no second Studio.
 
 ## Success Measure
 
-- Each of the four products has its own repository, and the portfolio's repository holds no backend branch and no studio code.
-- `cloud.rahfi.pro` opens the console, signing in there works, and a post, a photograph, the CV, or a skill saved there appears on its site within a minute.
-- `rahfi.pro/studio` and `consulting.rahfi.pro/studio` both land on `cloud.rahfi.pro`.
-- Replacing the CV is a single upload, and the portfolio's CV button opens the new file.
-- Each site and the console hold exactly one environment variable.
-- After the database switch, every section that showed content before shows the same content, a connection to the database port from outside the VPS fails, and pointing the backend back at Supabase restores the previous behaviour.
-- A migration merged to the backend's production branch is applied without anyone running a command by hand, and a failing one marks the commit red.
+- A post published in the Studio at `studio.rahfi.pro/studio` is readable at `rahfi.pro/blog` within one minute, with no commit and no deploy.
+- A search of the code for `BACKEND_URL` and `cloud.rahfi.pro` finds nothing, and the site has no dependency on either deleted repository.
+- After the import, no section that the export of 2026-09-06 or the seeded documents fill is empty, every role and course still shows its organization, and no blog post repeats a paragraph.
+- Ashley answers from the resume in Sanity, the contact form sends and rejects a bot, the visitor counter and the GitHub card fill in, and a missing variable answers 503 with a sentence instead of failing the build.
+- A request announcing itself as a known AI crawler receives a refusal, and `robots.txt` disallows `/api/` and `/studio`.
+- `npx tsc --noEmit` and `npm run lint` pass.
 
 ## Constraints
 
-- **Platforms set by the owner:** Vercel for both sites, the console, and the backend; the VPS for the database; Google Cloud Storage for files. The database choice reverses Phase 4's Supabase, at the owner's direction.
-- **The console keeps the sites' design language**: black, white, and the greys between, as Phase 1 set.
-- **The studio's cookie lives on the backend's host.** `cloud.rahfi.pro` is the same site as that host, so the cookie still rides every console call, and the backend's allowed origins gain the new address.
-- **No public IP on the database**, per `database.rules.md`, and the backend reaches it under least-privilege roles, never as the superuser.
-- **The sealing key does not change.** The owner's password and every saved credential are sealed under it.
-- **Only each repository's production branch deploys.**
-- **Migrations are forward-only and additive**, and applied before the code that needs them is deployed.
-- **No environment file is read, printed, copied, or moved** by any tool or agent, per `env.rules.md`, and no tool or agent touches the owner's keys. The owner moves the backend's environment file to its new home by hand.
+- **Platforms set by the owner:** Sanity for content and files, Supabase for the visitor counts and the rate limiter, and Vercel for hosting, with the portfolio as one Vercel project that deploys `main` only. The reason is cost.
+- **The Studio is embedded**, with `next-sanity` and `sanity`, at `/studio` on its own origin, `studio.rahfi.pro`, outside the site's shell, so that no script on `rahfi.pro` can read its sign-in token. The portfolio's one Vercel project serves both hosts and routes by host: `studio.rahfi.pro` serves the Studio only, and `/studio` on any other host, `rahfi.pro/studio` included, redirects there. The site's theme, its copy guard, and its global styles never reach it.
+- **The site reads the published perspective only, with no token.** A draft cannot reach a page, and the read client holds no secret. Neither the site nor the import script holds a write token: the import is written by the Sanity CLI the owner signs in to, from a shell.
+- **The Supabase `anon` key is a secret held on the server.** It is read on the server only, the browser never receives it, and row-level security and the rate-limit function decide what it may do if it leaks. The limiter stores a SHA-256 digest of a visitor's address, never the address.
+- **The old dataset stays untouched.** The project's `production` dataset still holds documents of September 2026 under the same type names in an older shape, so the import goes into a new dataset and the site is pointed at it afterwards.
+- **No environment file is read, printed, or copied** by any tool or agent, per [[env.rules.md]].
+- **Both repositories change:** the portfolio, for the Studio, the schema, and the route handlers, and the consulting site, for its own reads and its assistant, against the shared contract.
 
 ## Data
 
-- **Unchanged in kind.** Posts, documents, the owner's account, sessions, reset codes, credentials, rate limits, and visitor counts, all as Phase 4 describes. The CV becomes a file in the bucket that the profile points at.
-- **VPS PostgreSQL:** the same tables Supabase holds, created by the same migrations, with the content copied once. Sessions, reset codes, and rate-limit events are not copied, so the owner signs in again.
-- **New secrets, on the VPS only:** the password the data path logs in with, and the secret that signs the backend's keys. The keys themselves are held by the backend's deployment and the owner's password manager.
-- **Personal data:** unchanged in kind. It now also rests on the VPS's disk, in its daily backups, and in the backup copy on the owner's laptop.
+- **Sanity:** every document of the nineteen types, every post with its Markdown, and every image and PDF, with the bytes and the metadata together.
+- **Supabase Postgres:** the visitor counts, `counters`, `daily_stats`, and `sessions`, and the rate limiter's events.
+- **Personal data:** the resume's name, contact details, and employment history, as before.
+- **Ashley's questions** go, with up to 12 earlier turns, to the provider that `LLM_BASE_URL` names, currently Ollama Cloud, a third-party processor. Nothing is stored on this site.
+- **A contact message** goes by email through the SMTP provider, and is stored nowhere else. Its sender's address appears in that mail.
+- **The rate limiter** stores a SHA-256 digest of the visitor's address, which is pseudonymous rather than anonymous. Rows older than a day are deleted on the next rate-limited request, so they can outlive a day.
 
 ## Open Questions
 
-- **When is the Supabase project paused or deleted?** Recommended: after both sites have run from the VPS for a week.
+- **What does the privacy note say?** The chat and contact pages have none yet. Owner to write one that names the providers, their region, how long they retain messages, and whether they train on them.
+- **When is the old `production` dataset deleted?** It is not read by anything once the site points at the new dataset. Recommended: after both sites have run from the new one for a week.

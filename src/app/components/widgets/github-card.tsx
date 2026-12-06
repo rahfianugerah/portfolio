@@ -1,7 +1,6 @@
 "use client";
 
 import { useMounted } from "@/lib/use-mounted";
-import { backendUrl } from "@/lib/backend";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -13,7 +12,6 @@ type GitHubUser = {
   avatar_url: string;
   html_url: string;
   public_repos: number;
-  bio: string;
 };
 
 type GitHubRepo = {
@@ -22,7 +20,6 @@ type GitHubRepo = {
   html_url: string;
   language: string;
   stargazers_count: number;
-  fork: boolean;
 };
 
 // The simulated activity strip (visual only). A fixed scatter rather than Math.random, so the
@@ -47,18 +44,18 @@ export default function GitHubCard() {
   const containerRef = useRef<HTMLDivElement>(null);
 
 
-  // Fetch from the backend, which holds the token, on mount
+  // Fetch from this site's route, which holds the token, on mount
   useEffect(() => {
     async function fetchData() {
       try {
         setLoading(true);
-        const res = await fetch(`${backendUrl()}/api/github/stats`);
+        const res = await fetch("/api/github/stats");
         const data = await res.json();
 
         if (data.user) setUser(data.user);
         if (Array.isArray(data.repos)) setRepos(data.repos);
       } catch (error) {
-        console.error("Failed to fetch GitHub data from the backend", error);
+        console.error("Failed to fetch GitHub data", error);
       } finally {
         setLoading(false);
       }

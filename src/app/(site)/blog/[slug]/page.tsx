@@ -3,6 +3,7 @@ import Image from "next/image";
 import BackButton from "@/components/back-button";
 import { getBlogPosts, getPost } from "@/data/blog";
 import { SITE_URL } from "@/data/site";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { formatDate } from "@/lib/utils";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -84,7 +85,7 @@ export default async function Blog(
           type="application/ld+json"
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: serializeJsonLd({
               "@context": "https://schema.org",
               "@type": "BlogPosting",
               headline: post.metadata.title,
