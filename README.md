@@ -223,7 +223,7 @@ src/
   sanity/                   # The schema, one file of fields and one of the nineteen types
   app/
     layout.tsx              # Fonts and metadata
-    robots.ts               # robots.txt, with /api/ and /studio disallowed
+    robots.ts               # robots.txt, with /api/ and /studio disallowed, and everything on the studio host
     studio/[[...index]]/    # The embedded Studio, outside the site's shell, mounted only on its own origin
     (site)/                 # Home, project, blog, contact, experience, chat
     api/                    # content, blog, assistant, contact, analytics, github

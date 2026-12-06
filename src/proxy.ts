@@ -1,19 +1,16 @@
+// The request gate: turns away self-identified crawlers, then applies the Studio host rule.
 import { NextResponse, type NextRequest } from "next/server";
 
 import { isBlockedCrawler } from "@/lib/crawlers";
-import { studioRoute } from "@/lib/studio-host";
+import { LOCAL_DEV, studioRoute } from "@/lib/studio-host";
 
-/**
- * Crawlers that identify themselves are turned away; crawlers.ts says what that is worth.
- * The Studio has its own origin so no site script can read its token; studio-host.ts holds the rules.
- */
+/** Answers 403 to a blocked crawler, and otherwise routes the request by the Studio host rule. */
 export function proxy(request: NextRequest) {
   if (isBlockedCrawler(request.headers.get("user-agent"))) {
     return new NextResponse("Automated access to this site is not permitted.", { status: 403 });
   }
 
   const { pathname, search } = request.nextUrl;
-  const dev = process.env.NODE_ENV === "development" && !process.env.VERCEL;
   const route = studioRoute(
     {
       host: request.headers.get("host"),
@@ -21,7 +18,7 @@ export function proxy(request: NextRequest) {
     },
     pathname,
     search,
-    dev
+    LOCAL_DEV
   );
 
   if (route.kind === "redirect") {

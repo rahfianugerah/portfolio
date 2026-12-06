@@ -37,7 +37,7 @@ A change moves one way: `local work > dev > main`, through a pull request with a
 | `src/proxy.ts` | The crawler gate, then the host rule: on the studio host only the Studio is served, and on every other host `/studio` is a 307 to it. `next dev` serves everything in place |
 | `src/lib/studio-host.ts` | The Studio's address and the host rule, with no dependency of its own |
 | `src/app/studio/[[...index]]/` | The Studio page, which mounts the Studio only on the studio origin |
-| `src/app/robots.ts` | `robots.txt`, with `/api/` and `/studio` disallowed |
+| `src/app/robots.ts` | `robots.txt`, with `/api/` and `/studio` disallowed, and everything disallowed on the studio host |
 | `supabase/schema.sql` | The visitor counters and the rate limiter. Run it again in Supabase after any change to it, and before deploying code that uses the change |
 | `tests/` | `npm test`, which checks the host rule. Run it before a merge |
 | `.env.example` | Every variable name. Its values are never committed |
