@@ -94,6 +94,10 @@ create index if not exists idx_site_rate_limit_events_lookup
 create index if not exists idx_site_rate_limit_events_bucket_created
   on public.site_rate_limit_events (bucket, created_at);
 
+-- The cleanup on every call must touch only expired rows, since contact_verify has no ceiling.
+create index if not exists idx_site_rate_limit_events_created
+  on public.site_rate_limit_events (created_at);
+
 -- No policy is created for this table, and none should be. The anon key reaches the limit only
 -- through the function below, so the counter cannot be read, reset, or deleted from a browser
 -- holding the anon key.
@@ -105,12 +109,16 @@ revoke all on public.site_rate_limit_events from authenticated;
 -- The limits and the window are constants in here, not arguments, so a caller cannot choose its own.
 --
 -- Two limits apply to each bucket over the same one-hour window:
---   per visitor  what one address may spend: assistant 20, consulting 20, contact 3, analytics 60
+--   per visitor  what one address may spend: assistant 20, consulting 20, contact 3,
+--                contact_verify 10, analytics 60
 --   hard ceiling what every visitor together may spend, so a flood from many addresses, or one
 --                caller choosing a new key each time, still stops: assistant 300, consulting 300,
 --                contact 30, analytics 3000
 -- Past either, the call is refused the same way. A ceiling can lock real visitors out of a bucket
 -- until its window passes, which is the price of a cost that cannot run away.
+-- contact_verify has no ceiling, on purpose: it is spent before the reCAPTCHA check, so any request
+-- can spend it, and a ceiling would let failed requests lock the form for everyone. It only caps
+-- the Google assessments one address can cause.
 create or replace function public.check_site_rate_limit(p_bucket text, p_key_hash text)
 returns table (allowed boolean, remaining integer, reset_seconds integer)
 language plpgsql
@@ -130,6 +138,7 @@ begin
     when 'assistant' then 20
     when 'consulting' then 20
     when 'contact' then 3
+    when 'contact_verify' then 10
     when 'analytics' then 60
   end;
   v_ceiling := case p_bucket
@@ -149,7 +158,8 @@ begin
   -- bucket serializes the callers of that bucket, which covers the ceiling as well.
   perform pg_advisory_xact_lock(hashtext('site_rate_limit:' || p_bucket));
 
-  -- Keeps the table bounded: a day covers every window that can still be open.
+  -- Removes the rows no window can still count, through the created_at index: a day covers every
+  -- window that can still be open. Only a flood within one day can grow the table past that.
   delete from public.site_rate_limit_events where created_at < now() - interval '1 day';
 
   select count(*), min(created_at) into v_used, v_oldest
@@ -168,19 +178,21 @@ begin
     return;
   end if;
 
-  select count(*), min(created_at) into v_total, v_oldest_total
-  from public.site_rate_limit_events
-  where bucket = p_bucket
-    and created_at >= now() - make_interval(secs => c_window_seconds);
+  if v_ceiling is not null then
+    select count(*), min(created_at) into v_total, v_oldest_total
+    from public.site_rate_limit_events
+    where bucket = p_bucket
+      and created_at >= now() - make_interval(secs => c_window_seconds);
 
-  if v_total >= v_ceiling then
-    return query select
-      false,
-      0,
-      greatest(1, ceil(extract(epoch from
-        (v_oldest_total + make_interval(secs => c_window_seconds)) - now()
-      ))::integer);
-    return;
+    if v_total >= v_ceiling then
+      return query select
+        false,
+        0,
+        greatest(1, ceil(extract(epoch from
+          (v_oldest_total + make_interval(secs => c_window_seconds)) - now()
+        ))::integer);
+      return;
+    end if;
   end if;
 
   insert into public.site_rate_limit_events (bucket, key_hash) values (p_bucket, p_key_hash);

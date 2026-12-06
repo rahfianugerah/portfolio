@@ -79,7 +79,7 @@ The Studio at `https://rahfi.pro/studio` stays on its sign-in screen, with a COR
 
 ### 4. The Supabase project
 
-Use the Supabase project the live site already uses, open **SQL Editor**, paste the whole of `supabase/schema.sql`, and run it once. **It is safe to run while the old site is live**: it only creates what is absent, and it touches nothing the old site uses. The old site's `chat_requests` table and `check_chat_rate_limit` function stay where they are, and **must stay until the new deployment is live**, because the old chatbot calls them. Running the file again changes nothing that already matches. From **Project Settings > API**, copy the project URL and the `anon` key for the next step. The consulting site uses the same project and the same function, so run the file once for both.
+Use the Supabase project the live site already uses, open **SQL Editor**, paste the whole of `supabase/schema.sql`, and run it. **It is safe to run while the old site is live**: it only creates what is absent, and it touches nothing the old site uses. The old site's `chat_requests` table and `check_chat_rate_limit` function stay where they are, and **must stay until the new deployment is live**, because the old chatbot calls them. Run the file again after any change to it, and before deploying the code that uses the change. Running it again is safe, and changes nothing that already matches. From **Project Settings > API**, copy the project URL and the `anon` key for the next step. The consulting site uses the same project and the same function, so one run of the file covers both.
 
 ### 5. Add the domain
 

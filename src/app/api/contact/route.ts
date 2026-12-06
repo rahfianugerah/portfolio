@@ -10,7 +10,11 @@ export const dynamic = "force-dynamic";
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
-/** The contact form. Validated, rate limited, checked by reCAPTCHA, then mailed to the owner. */
+/**
+ * The contact form: the body is guarded and checked for the honeypot, its fields are validated, and
+ * the mail settings are checked; then each address is capped on reCAPTCHA checks, the token is
+ * checked, the address is capped on messages, and the message is mailed to the owner.
+ */
 export async function POST(request: Request) {
   const read = await readJsonBody(request);
   if ("failure" in read) return read.failure;
@@ -40,7 +44,12 @@ export async function POST(request: Request) {
     return apiError(503, "Mail is not configured.");
   }
 
-  // Before the allowance, so requests that carry no valid token cannot use up the contact ceiling
+  // Each Google assessment is billed, so one address may start only a few an hour. This bucket has
+  // no shared ceiling: a request with a bad token must not be able to lock the form for others.
+  const verifyLimited = await spendAllowance(request, "contact_verify");
+  if (verifyLimited) return verifyLimited;
+
+  // Before the contact allowance, so requests that carry no valid token cannot use up its ceiling
   // and lock the form for everyone.
   if (await isBot(text(body.captchaToken) || undefined, requestHost(request))) {
     return apiError(400, "Bot detection failed. Please try again.");

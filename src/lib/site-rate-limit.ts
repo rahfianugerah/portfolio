@@ -7,9 +7,9 @@ import { serverSupabase } from "@/lib/supabase-server";
 /**
  * Per-visitor allowances, counted in Supabase because a serverless instance forgets. The limits
  * are constants inside public.check_site_rate_limit (supabase/schema.sql), not arguments, so
- * a caller cannot choose its own, and each bucket also has a ceiling across every visitor.
+ * a caller cannot choose its own, and each bucket but contact_verify also has a ceiling across every visitor.
  */
-export type Bucket = "assistant" | "contact" | "analytics";
+export type Bucket = "assistant" | "contact" | "contact_verify" | "analytics";
 
 /** The first entry of x-forwarded-for is the visitor: Vercel overwrites the header, so they cannot choose it. */
 export function clientAddress(request: Request): string {
