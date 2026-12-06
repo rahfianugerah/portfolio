@@ -1,7 +1,6 @@
 import BlurFade from "@/components/magicui/blur-fade";
 import { InteractiveHexagonPattern } from "@/components/magicui/interactive-hexagon-pattern";
 import { getHirePlatforms, getPageMeta } from "@/lib/content";
-import { readPublished } from "@/lib/published";
 import ContactForm from "@/app/components/contact-form";
 import HirePlatforms from "@/app/components/hire-platforms";
 import ReCaptchaWrapper from "@/app/components/recaptcha-wrapper";
@@ -17,11 +16,10 @@ export async function generateMetadata() {
 }
 
 export default async function ContactPage() {
-  // The site key belongs to the backend's environment, beside the secret it pairs with.
-  const [config, platforms] = await Promise.all([
-    readPublished<{ recaptchaSiteKey: string | null }>("config"),
-    getHirePlatforms(),
-  ]);
+  // Read on the server, so no NEXT_PUBLIC_ variable is needed. The key is public by design:
+  // Google's script needs it in the browser.
+  const siteKey = process.env.RECAPTCHA_SITE_KEY?.trim() || undefined;
+  const platforms = await getHirePlatforms();
 
   return (
     <section id="contact" className="flex w-full flex-col gap-12 pb-12">
@@ -45,7 +43,7 @@ export default async function ContactPage() {
       </div>
 
       <BlurFade delay={BLUR_FADE_DELAY * 2}>
-        <ReCaptchaWrapper siteKey={config?.recaptchaSiteKey ?? undefined}>
+        <ReCaptchaWrapper siteKey={siteKey}>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
             {/* Left Column - Contact Form */}
             <div className="w-full h-full">

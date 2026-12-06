@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { backendUrl } from "@/lib/backend";
 import {
   Form,
   FormControl,
@@ -15,6 +14,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { RECAPTCHA_ACTION } from "@/lib/recaptcha-action";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2 } from "lucide-react";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
@@ -71,15 +71,15 @@ export default function ContactForm() {
       let captchaToken: string | undefined;
       if (executeRecaptcha) {
         try {
-          captchaToken = await executeRecaptcha("contact_form_submit");
+          captchaToken = await executeRecaptcha(RECAPTCHA_ACTION);
         } catch (error) {
           console.error("reCAPTCHA execution failed:", error);
         }
       }
 
-      // The backend sends the mail, with credentials the studio holds. It answers a body
-      // with either sentence whatever the status, so the status is not read here.
-      const response = await fetch(`${backendUrl()}/api/contact`, {
+      // The route answers a body with either sentence whatever the status, so the status is
+      // not read here.
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, honeypot, captchaToken }),

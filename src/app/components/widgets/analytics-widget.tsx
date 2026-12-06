@@ -2,9 +2,9 @@
 
 import { useEffect, useState, useRef } from "react";
 import { WidgetFallback } from "@/components/widget-error-boundary";
-import { backendUrl } from "@/lib/backend";
 import { NumberTicker } from "@/components/magicui/number-ticker";
 import { barHeight, pointX, pointY } from "@/lib/chart";
+import { getSessionId } from "@/lib/session-id";
 import { cn } from "@/lib/utils";
 
 type AnalyticsData = {
@@ -16,18 +16,6 @@ type AnalyticsData = {
 };
 
 type Day = { label: string; date: string; visits: number };
-
-// Generate a unique session ID for this browser tab
-function getSessionId(): string {
-  if (typeof window === "undefined") return "";
-
-  let sessionId = sessionStorage.getItem("portfolio_session_id");
-  if (!sessionId) {
-    sessionId = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-    sessionStorage.setItem("portfolio_session_id", sessionId);
-  }
-  return sessionId;
-}
 
 /**
  * The seven counts the route returns, oldest first, each named by its day in the visitor's own
@@ -79,8 +67,12 @@ export default function AnalyticsWidget() {
     async function fetchAnalytics() {
       try {
         const sessionId = getSessionId();
-        // Increment visitor count with session ID
-        const res = await fetch(`${backendUrl()}/api/analytics?action=visit&session=${sessionId}`);
+        // A visit changes the count, so it is a POST, which the route checks the origin of.
+        const res = await fetch("/api/analytics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "visit", session: sessionId }),
+        });
         const json = await res.json();
 
         if (!json.success) {
