@@ -33,7 +33,7 @@ Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.Comm
 
 **A route handler reads its variables inside the request, never at import.** A module-level `process.env.X!` crashes the build when the variable is absent, and a missing one has to answer 503 with a sentence instead. Use `serverSupabase()`, `llmSettings()`, and `mailSettings()`, which return null.
 
-**Never run `scripts/import-content.mjs` for real.** It builds the import file from the Sanity export in `../portfolio-assets/sanity-backup/` and the files in `scripts/import-data/`, with no key and no network request, and the owner imports the result with the Sanity CLI into a new dataset, never `production`, and without `--replace`. The NDJSON holds absolute image paths, so it has to be built and imported on one machine. The README's Data section has the commands.
+**Never run `scripts/import-content.mjs` for real.** It builds the import file from the Sanity export in `../portfolio-assets/sanity-backup/` and the files in `scripts/import-data/`, with no key and no network request, and the owner imports the result with the Sanity CLI into the existing `production` dataset with `--replace`, after a backup export of it. The NDJSON holds absolute image paths, so it has to be built and imported on one machine. The README's Data section has the commands.
 
 **A percentage height resolves against nothing when the parent is auto-sized.** This is why the analytics chart rendered at zero and read as an empty widget: its bars sat in a flex column that `items-end` never stretched. Any chart needs a definite height somewhere above it.
 

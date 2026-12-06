@@ -2,7 +2,7 @@
 
 - **Owner:** Naufal Rahfi Anugerah
 - **Date:** 2026-08-26
-- **Status:** Approved - built on `dev`, not yet promoted to `main`
+- **Status:** Approved - built on `dev`
 
 ## Problem
 
@@ -270,7 +270,7 @@ The backend, the console, the server, and the storage bucket are gone as of Phas
 
 - **Owner:** Naufal Rahfi Anugerah
 - **Date:** 2026-12-06
-- **Status:** Approved by the owner, and built on `dev`. It supersedes Phase 4 and Phase 5, and it chooses Sanity again after Phase 3, with the Studio embedded in the portfolio. Amended by the owner on 2026-12-06: the Studio moved to its own origin, `studio.rahfi.pro/studio`, so that no script on `rahfi.pro` can read its sign-in token, and the import reads the Sanity export of 2026-09-06, because the old database server was emptied and switched off and no dump of it survives.
+- **Status:** Approved by the owner, and built on `dev`. It supersedes Phase 4 and Phase 5, and it chooses Sanity again after Phase 3, with the Studio embedded in the portfolio. Amended by the owner on 2026-12-06: the Studio moved to its own origin, `studio.rahfi.pro/studio`, so that no script on `rahfi.pro` can read its sign-in token, and the import reads the Sanity export of 2026-09-06, because the old database server was emptied and switched off and no dump of it survives. Merged to `main` on 2026-12-06, and the import goes into `production` after a backup export.
 
 ## Problem
 
@@ -294,7 +294,7 @@ Once this exists:
 - **The portfolio has its own route handlers** for Ashley, the contact form, the visitor counts, and the GitHub card, and the browser calls them at a relative path on its own origin. `/api/content` and `/api/blog` keep serving client components.
 - **One Supabase project holds the visitor counts and the rate limiter.** `supabase/schema.sql` is the one file that creates them, safe to run again, and the consulting site calls the same limiter.
 - **Every secret is a variable of the site's own Vercel project**, read on the server when a request arrives. A route whose variable is missing answers 503 with a sentence. Only the two Sanity ids carry the `NEXT_PUBLIC_` prefix, because the Studio runs in the browser and both are public by design.
-- **The content moves once, from the Sanity export of 2026-09-06 into a new empty dataset**, with one script the owner runs and Sanity's own import. The import adds the resume edits of 2026-09-22, the hire platforms and the consulting copy the old database was seeded with, and every image in `portfolio-assets` that a document uses, attached to that document, and it removes the duplicated paragraphs from the blog posts. Documents keep their ids from the export, so the references between organizations, roles, and courses survive. The old database is gone with no dump, so anything edited only there after September 2026 is lost.
+- **The content moves once, from the Sanity export of 2026-09-06 into the existing `production` dataset, after a backup export of it**, with one script the owner runs and Sanity's own import. The import adds the resume edits of 2026-09-22, the hire platforms and the consulting copy the old database was seeded with, and every image in `portfolio-assets` that a document uses, attached to that document, and it removes the duplicated paragraphs from the blog posts. Documents keep their ids from the export, so the references between organizations, roles, and courses survive. The old database is gone with no dump, so anything edited only there after September 2026 is lost.
 
 ## What Is Not Built
 
@@ -320,7 +320,7 @@ Once this exists:
 - **The Studio is embedded**, with `next-sanity` and `sanity`, at `/studio` on its own origin, `studio.rahfi.pro`, outside the site's shell, so that no script on `rahfi.pro` can read its sign-in token. The portfolio's one Vercel project serves both hosts and routes by host: `studio.rahfi.pro` serves the Studio only, and `/studio` on any other host, `rahfi.pro/studio` included, redirects there. The site's theme, its copy guard, and its global styles never reach it.
 - **The site reads the published perspective only, with no token.** A draft cannot reach a page, and the read client holds no secret. Neither the site nor the import script holds a write token: the import is written by the Sanity CLI the owner signs in to, from a shell.
 - **The Supabase `anon` key is a secret held on the server.** It is read on the server only, the browser never receives it, and row-level security and the rate-limit function decide what it may do if it leaks. The limiter stores a SHA-256 digest of a visitor's address, never the address.
-- **The old dataset stays untouched.** The project's `production` dataset still holds documents of September 2026 under the same type names in an older shape, so the import goes into a new dataset and the site is pointed at it afterwards.
+- **The import overwrites `production`, after a backup export.** The project's `production` dataset holds documents of September 2026 under the same type names in an older shape, so the owner exports it first, and the import with `--replace` overwrites every document with the same id and creates the rest. Both sites keep reading `production`.
 - **No environment file is read, printed, or copied** by any tool or agent, per [[env.rules.md]].
 - **Both repositories change:** the portfolio, for the Studio, the schema, and the route handlers, and the consulting site, for its own reads and its assistant, against the shared contract.
 
@@ -336,4 +336,4 @@ Once this exists:
 ## Open Questions
 
 - **What does the privacy note say?** The chat and contact pages have none yet. Owner to write one that names the providers, their region, how long they retain messages, and whether they train on them.
-- **When is the old `production` dataset deleted?** It is not read by anything once the site points at the new dataset. Recommended: after both sites have run from the new one for a week.
+- **When is the backup export deleted?** `production-before-import.tar.gz` is the way back if the site is rolled back to the old deployment. Recommended: after both sites have run from the imported content for a week.
