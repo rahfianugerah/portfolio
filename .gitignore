@@ -41,10 +41,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# python backend
-.venv/
-__pycache__/
-.pytest_cache/
-.next-dev.log
-.next-dev-api.log
