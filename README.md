@@ -78,10 +78,16 @@ The site is at `http://localhost:3000` and the Studio at `http://localhost:3000/
 
 Open `http://localhost:3000/studio` locally, or `https://studio.rahfi.pro/studio` in production, sign in with the Sanity account that owns the project, create a **Profile**, and publish it. The home page shows it within a minute, because a read is cached for 60 seconds.
 
+The Studio is pitch black with white text, set in Google Sans, and stays in its dark scheme whatever the browser asks for. Its Releases tool, Scheduling, and scheduled publishing are switched off, and every type, field, and option label is in Title Case. Status colours such as danger, warning, and success keep Sanity's defaults.
+
+A project takes two optional settings. **Documentation** is a Markdown file dragged into the field: when set, the project page shows it instead of the GitHub README, which is never changed. **Private Repository** shows a Private tag and hides every source code link, and the documentation still shows. A private project with no upload says so on its page and never calls GitHub.
+
+A client engagement takes a **Slug**, a **Client Link**, and the same Documentation field. The consulting site reads them for its `/project/[slug]` page.
+
 | Route | What it shows |
 | :- | :- |
 | `/` | The landing page and the live signals grid |
-| `/experience`, `/project`, `/project/[slug]` | The work history, the project catalogue, and one project |
+| `/experience`, `/project`, `/project/[slug]` | The work history, the project catalogue, and one project with its documentation, which is the uploaded file or the repository's README |
 | `/blog`, `/blog/[slug]` | Every published post, and one post rendered from its Markdown |
 | `/chat` | Ashley, the assistant |
 | `/contact` | The contact form and the platforms Rahfi can be hired through |
@@ -203,6 +209,7 @@ npx sanity documents query --dataset production --api-version v2021-06-07 "*[!(_
 | :- | :- | :- |
 | Content and posts | The Sanity dataset | Edited in the Studio. Nothing is committed |
 | Images and PDFs | The Sanity dataset's assets, on `cdn.sanity.io` | Uploaded by the import or in the Studio. No image is committed to this repository |
+| Project and engagement documentation | The Sanity dataset's assets, on `cdn.sanity.io/files/<project>/<dataset>/` | A Markdown file uploaded on a `project` or a `clientProject`. `src/lib/documentation.ts` fetches it on the server, only from that address and only one file name of letters and digits with its extension after it, gives up after five seconds, refuses a file over 1 MB, and caches it for an hour. It is sanitized like a README. The consulting site reads the engagement's file the same way |
 | Visitor counts and rate limits | Supabase, the tables in `supabase/schema.sql` | Written by the route handlers |
 | The Sanity export and the images | `../portfolio-assets` | Outside this repository. The import reads them and writes nothing there |
 | The import file | `sanity-import/` | Gitignored. Produced by step 4 and safe to delete after the import |
@@ -217,10 +224,10 @@ next.config.mjs             # Unoptimized images, and the /service redirect
 vercel.json                 # Region, branch deployment, and response headers, with the studio host's own set
 supabase/schema.sql         # Visitor counters and the rate limiter, run again after any change
 scripts/                    # import-content.mjs and its inputs in import-data/, run by the owner
-tests/                      # node --test: the studio host rules
+tests/                      # node --test: the studio host rules, the crawler gate, the documentation fetch, visibleLinks, and the Studio palette
 src/
   proxy.ts                  # The crawler gate and the studio host rule
-  sanity/                   # The schema, one file of fields and one of the nineteen types
+  sanity/                   # The schema, one file of fields and one of the nineteen types, and theme.ts, the Studio's black palette and font
   app/
     layout.tsx              # Fonts and metadata
     robots.ts               # robots.txt, with /api/ and /studio disallowed, and everything on the studio host
@@ -228,9 +235,9 @@ src/
     (site)/                 # Home, project, blog, contact, experience, chat
     api/                    # content, blog, assistant, contact, analytics, github
     components/             # Page-level components and the signals widgets
-  components/               # Shared components, magicui, ui primitives
+  components/               # Shared components, magicui, ui primitives, and documentation-markdown.tsx, the sanitized Markdown renderer
   data/                     # site.ts and blog.ts
-  lib/                      # sanity-read, content, studio-host, ashley, llm, contact-mail, analytics, crawlers
+  lib/                      # sanity-read, content, documentation, studio-host, ashley, llm, contact-mail, analytics, crawlers
 ```
 
 **`src/lib/content.ts` is the only thing that reads documents, and `src/data/blog.ts` the only thing that reads posts.** Both go through `src/lib/sanity-read.ts`, which turns a published Sanity document into the row the pages already used. A client component reads `/api/content` or `/api/blog` instead.
@@ -241,11 +248,13 @@ src/
 npm run dev           # the site and the Studio, on http://localhost:3000
 npx tsc --noEmit      # type check, touches nothing
 npm run lint          # ESLint
-npm test              # node --test on tests/, the studio host rules
+npm test              # node --test on tests/: studio host, crawlers, documentation fetch, visibleLinks, Studio palette
 npm run build         # production bundle
 ```
 
 **Never run `npm run build` while `npm run dev` runs against the same checkout.** Both write to `.next/`, and the build rewrites it under the dev server, which then fails with a 500 and `ENOENT` rename errors in `.next/cache/webpack/`. Verify with the type check, the lint, and `npm test`, which touch nothing in `.next/`.
+
+**The Studio's look is `src/sanity/theme.ts`.** `sanity.config.ts` builds a legacy theme from it, which fixes the Studio to one scheme. A new type, field, or option label is written in Title Case, and its description in sentence case.
 
 A new content type goes in four places: `src/sanity/schemaTypes/documents.ts`, the reader in `src/lib/content.ts`, the `SCHEMA` table in `scripts/import-content.mjs` if it is to be imported, and, when the consulting site reads it, that site's own reader. The schema lives here and only here.
 
@@ -262,17 +271,21 @@ A new content type goes in four places: `src/sanity/schemaTypes/documents.ts`, t
 - **The studio host sends a weaker Content-Security-Policy than it should.** It sends only `frame-ancestors 'none'; object-src 'none'; base-uri 'self'`, with no `default-src 'self'`, because the Studio page is built once and a nonce needs a page rendered per request. A strict nonce-based policy, run as Report-Only first, is the planned follow-up, and it is required, not optional. Accepted until 2027-01-06, when it is reviewed.
 - **The site itself sends no Content-Security-Policy.** Moving the Studio off `rahfi.pro` keeps its sign-in token away from a script on the site, but a page there still has no policy of its own. Accepted, to be reviewed on 2027-01-06.
 - **The rate limit is a weak control.** The Supabase `anon` key is a secret held on the server, and the browser never receives it. If it leaks, whoever holds it can call the limiter with any key and use up other visitors' allowances. It stops an ordinary visitor from spending a model call, a mail, or a write, not a determined one. Rotate the key if it is ever exposed.
-- **The dataset is public, so every file in it is public.** Anyone can list and download every file uploaded in the Studio, including files attached only to drafts and versions that were later replaced. Nothing confidential belongs in the dataset.
+- **The dataset is public, so every file in it is public.** Anyone can list and download every file uploaded in the Studio, including files attached only to drafts and versions that were later replaced. Uploaded documentation is such a file, so a private project's documentation is readable by anyone who has its address. Nothing confidential belongs in the dataset.
+- **Uploaded documentation has three limits.** A file over 1 MB, or one the CDN takes more than five seconds to send, is not shown, a relative image path in it does not resolve because there is no repository to resolve it against, so use a full `https` address, and an address outside `cdn.sanity.io/files/<project>/<dataset>/` is ignored.
+- **A private repository only hides what the project says.** The Private Repository setting hides every link drawn with the source code icon and every link to `github.com` or a subdomain of it, whatever its icon, and skips the README fetch. A repository address on another host, or written into the description, still shows. **The link stays readable in the public dataset**, so anyone can list it through Sanity's API. A repository whose name must stay secret should have no GitHub link and no `readmeRepo` at all.
 - **Ashley's questions leave this site.** A message to Ashley, with up to 12 earlier turns, goes to the provider that `LLM_BASE_URL` names, currently Ollama Cloud, which is a third-party processor.
 - **A contact message goes by email.** It is sent through the SMTP provider and stored nowhere else.
 - **The rate limit keeps a pseudonym, not nothing.** It stores a SHA-256 digest of the visitor's address, which is pseudonymous rather than anonymous. Rows older than a day are deleted on the next rate-limited request, so a row can outlive a day when no one makes one.
 - **There is no privacy note on the chat and contact pages yet.** The owner still has to write one that names the providers, their region, how long they keep messages, and whether they train on them.
+- **A screenshot cannot be prevented.** Printing and Save as PDF show one line instead of the page, and the Print Screen key empties the clipboard and blanks the page for about 1.5 seconds. The Snipping Tool, a phone camera, and a browser that refuses the clipboard are not stopped. The Studio is not guarded.
 - **Only crawlers that identify themselves are refused.** A scraper that sends a browser's `User-Agent` reads everything a visitor can. `curl` and `wget` are refused too, so use a browser to check a route. Nothing served to the public can be made uncopyable.
 - **Images are served at the size they were uploaded.** A large upload weighs on every page that shows it. Sanity's CDN resizes with `?w=` and `?auto=format` if image weight ever shows up in load time.
 - **There is no `dev` deployment.** The first deployment a change gets is production, so check a page that shows content as soon as a deployment finishes, and promote the previous one if it fails.
 - **Ashley keeps no memory between sessions.** The transcript is in `sessionStorage` and only the last twelve turns are sent back.
 - **The GitHub activity graph is decorative.** The squares are randomised, not real contribution data.
-- **The test suite covers one thing.** `npm test` checks the studio host rules and nothing else, so frontend and route regressions are caught by review only.
+- **The test suite covers five things.** `npm test` checks the studio host rules, the crawler gate, the documentation fetch and its address check, `visibleLinks`, and the Studio palette. Page, component, and route regressions are caught by review only.
+- **The Studio theme uses `buildLegacyTheme`.** Sanity 6.27.0 marks it deprecated and its next major version removes it, so upgrading Sanity means redoing `src/sanity/theme.ts`.
 - **TypeScript and ESLint are held a major behind.** typescript-eslint supports TypeScript up to 6.0, and the React, import, and accessibility plugins in eslint-config-next do not yet run on ESLint 10.
 
 ## License

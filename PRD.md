@@ -42,7 +42,7 @@ Explicitly out of scope, and why:
 - **Any framework or dependency upgrade.** The site stays on its current Next.js, React, and Tailwind majors. Chasing the consulting site's newer versions is a separate piece of work with its own risk.
 - **Merging consulting content into the portfolio.** No pricing tiers, no engagement process, no consulting service copy moves across. The two sites stay separate products that look related.
 - **A shared component library or monorepo.** Two sites that agree on how they look do not yet justify the cost of a package that both consume. Revisit if a third surface appears.
-- **Re-skinning the embedded CMS studio.** It ships its own interface and is an authoring tool, not a visitor-facing page.
+- **Re-skinning the embedded CMS studio.** It ships its own interface and is an authoring tool, not a visitor-facing page. Phase 7 later gave it a black look of its own.
 - **Fixing the font exposure on the consulting site.** That site serves its display font from a publicly browsable path. It is a real issue and it is recorded here, but it is a change to a different repository and is not made as part of this work.
 - **New pages, new features, or new integrations.** Nothing is added.
 
@@ -70,7 +70,7 @@ Checkable after the change:
   - No font sits in the publicly served directory. The licence in force no longer requires this, but one rule for every font is less to get wrong than a rule per licence.
 - **A font's weights are mapped from its embedded metadata, never from its filename.** The engraved face keeps its original naming, in which the upright regular weight is the one called "Heavy". Reading the filename would map it to the wrong weight and leave the browser synthesising a face that already exists.
 - **Every additional font must have its licence confirmed before it ships**, with the terms recorded, in the same way this one was.
-- **The embedded CMS studio renders its own interface** and cannot be brought into the design language.
+- **The embedded CMS studio renders its own interface** and cannot be brought into the design language. Phase 7 later set its palette and font through the Studio's own theme.
 - **Accessibility is not a place to economize.** Contrast, focus visibility, touch target size, and reduced-motion handling are requirements, not preferences.
 - The visual design follows the consulting site's language, at the owner's direction, so both sites read as one practice.
 
@@ -263,7 +263,7 @@ The backend, the console, the server, and the storage bucket are gone as of Phas
 ## What Stayed True
 
 - **The CV is a file of its own on the profile.** Replacing it is one upload, and the CV button and the dock read it from there.
-- **Both sites discourage copying and challenge bots**, as above. There is no protection against screenshots, and no lock against copying: a scraper driving a real browser still reads every word. Search engines are not challenged.
+- **Both sites discourage copying and challenge bots**, as above. There is no protection against screenshots, and no lock against copying: a scraper driving a real browser still reads every word. Search engines are not challenged. Phase 7 later added a print and Print Screen deterrent, which still prevents nothing.
 - **The sites keep the same black, white, and grey design language**, and nothing about what either site shows changed.
 
 # PRD Phase 6: Sanity Behind Both Sites
@@ -337,3 +337,58 @@ Once this exists:
 
 - **What does the privacy note say?** The chat and contact pages have none yet. Owner to write one that names the providers, their region, how long they retain messages, and whether they train on them.
 - **When is the backup export deleted?** `production-before-import.tar.gz` is the way back if the site is rolled back to the old deployment. Recommended: after both sites have run from the imported content for a week.
+
+# PRD Phase 7: Studio Look and Project Documentation
+
+- **Owner:** Naufal Rahfi Anugerah
+- **Date:** 2026-12-07
+- **Status:** Approved by the owner, and built on `dev`. It adds to Phase 6: the Studio is re-skinned, a project may carry its own documentation, and both sites discourage screenshots.
+
+## Problem
+
+The owner writes the documentation of a project as a Markdown file, and the site could only show the GitHub README. A private repository had no README to show and no way to say so. The Studio looked like every other Sanity Studio, and offered Releases and Scheduling that nobody uses. A visitor could print or capture a page with no hindrance at all.
+
+## Users
+
+- **Naufal Rahfi Anugerah**, who edits the Studio and writes the documentation.
+- **Visitors to both sites**, who read a project or an engagement and its documentation.
+- **Prospective clients**, who follow an engagement from the consulting site to read more or to visit the client's own product.
+
+## What Is Built
+
+- **The Studio is pitch black with white text, in Google Sans, and always in its dark scheme.** Danger, warning, and success keep Sanity's own colours. Releases, Scheduling, and scheduled publishing are switched off. Every type, field, and option label is in Title Case.
+- **A project gains `documentation`**, a Markdown file dragged into the Studio. When set, the project page shows it instead of the GitHub README, and the README itself is never changed.
+- **A project gains `privateRepository`.** It shows a Private tag and hides every source code link and every link to GitHub, and the documentation still shows. A private project with no upload says so and never calls GitHub.
+- **A client engagement gains `slug`, `link`, and `documentation`**, which the consulting site reads for its own `/project/[slug]` page.
+- **Uploaded documentation is fetched on the server only**, from `cdn.sanity.io/files/<project>/<dataset>/` with only one file name of letters and digits and its extension after it, given up on after five seconds, refused over 1 MB, cached for an hour, and sanitized like a README. A relative image path in it does not resolve.
+- **Printing shows one line instead of the page, and the Print Screen key empties the clipboard and blanks the page for about 1.5 seconds**, on both sites and never in the Studio.
+
+## What Is Not Built
+
+- **No protection against a screenshot.** The Snipping Tool and a phone still work, and the deterrent is all that is built.
+- **No private storage for documentation.** The file is public, like every asset in the public dataset, so a private project's documentation is private only in that nothing links to the source.
+- **No rewrite of the README a project shows.** The upload replaces it on the page and nothing writes to the repository.
+- **No change to the content types beyond the fields above**, and no second Studio.
+
+## Success Measure
+
+- A Markdown file dragged into a project in the Studio is the project's documentation on `rahfi.pro/project/<slug>`, and a project with none keeps showing its README.
+- A private project shows a Private tag, no source link, and no request to GitHub.
+- The Studio stays black and white when the browser asks for a light scheme, and shows no Releases tool.
+- A page printed from either site prints one line.
+- `npx tsc --noEmit` and `npm run lint` pass.
+
+## Constraints
+
+- **The fetch is allowed from one address only**: `cdn.sanity.io/files/<project>/<dataset>/` for the configured project and dataset, over `https`, with no redirect followed.
+- **The Studio's look reaches the Studio only.** The site's theme, its copy guard, and its global styles never touch it, and the screenshot deterrent never mounts there.
+- **Nothing confidential goes in the dataset**, because every asset in it is public.
+
+## Data
+
+- **Sanity:** the `documentation` file on a `project` and on a `clientProject`, and the `slug`, `link`, and `privateRepository` fields beside it.
+- **No personal data is added.** The documentation is whatever the owner writes, and it is public.
+
+## Open Questions
+
+- **Does a private project need documentation that is not public?** Today the file is public by address. A private dataset or a signed address would change that, at the cost of a token on the site.

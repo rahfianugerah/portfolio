@@ -199,7 +199,7 @@ Content, posts, and images are not part of a deployment. A publish in the Studio
 Use a browser for every check that is not marked otherwise. `curl` is one of the scraping tools the site turns away, and the gate covers `/api` as well, so it receives 403 on every path except `/robots.txt`.
 
 1. Every route returns 200 and shows content: `/`, `/project`, `/blog`, `/experience`, `/contact`, `/chat`. `/service` redirects to `consulting.rahfi.pro/#services`. Content proves the two Sanity ids were set when the site was built.
-2. `https://rahfi.pro/studio/structure` lands on `https://studio.rahfi.pro/studio/structure`. The Studio signs in and lists the content types, and a published edit shows on `rahfi.pro` within a minute. A CORS error in the console means `https://studio.rahfi.pro` is not in the project's CORS origins with credentials.
+2. `https://rahfi.pro/studio/structure` lands on `https://studio.rahfi.pro/studio/structure`. The Studio is black with white text, signs in, lists the content types, and has no Releases tool, and a published edit shows on `rahfi.pro` within a minute. A CORS error in the console means `https://studio.rahfi.pro` is not in the project's CORS origins with credentials.
 3. `https://studio.rahfi.pro/` lands on `/studio`, and `/api/content`, `/blog`, and `/contact` on that host answer 404.
 4. These never show a site page, and the last two never render the Studio on `rahfi.pro`:
    - `https://studio.rahfi.pro/robots.txt.html`
@@ -226,6 +226,8 @@ The first prints `403`. The second lists the AI crawlers under `Disallow: /`.
 ```bash
 curl -sI https://rahfi.pro/robots.txt | grep -i "strict-transport\|x-frame\|x-content-type\|x-robots-tag"
 ```
+
+13. A project with an uploaded file shows it as its documentation, and a project marked private shows a Private tag and no source link. Printing a site page, with Ctrl+P, shows one line instead of the page. The Studio prints as usual.
 
 ## Rollback
 
