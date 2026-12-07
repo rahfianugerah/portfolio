@@ -352,12 +352,18 @@ const clientProject = documentType(
   "Client Engagements",
   [
     text("client", "Client", { required: true }),
+    text("slug", "Slug", {
+      required: true,
+      description: "The address of the engagement page, for example acme-platform.",
+    }),
     text("sector", "Sector"),
     text("year", "Year", { description: "A year or a range, written the way it should read." }),
     textarea("summary", "Summary", { description: "What the engagement set out to solve, in the client's terms." }),
     stringList("services", "Services"),
     textarea("outcome", "Outcome", { description: "The measurable result the client agreed to." }),
     image("image", "Preview Image"),
+    url("link", "Client Link", { description: "The client's live product or site." }),
+    documentationFile,
   ],
   by("client"),
 );
