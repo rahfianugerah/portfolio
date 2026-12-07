@@ -17,6 +17,7 @@ export async function fetchReadme(repo: string): Promise<string | null> {
   try {
     const response = await fetch(`https://api.github.com/repos/${owner}/${name}/readme`, {
       headers: { Accept: "application/vnd.github.raw+json" },
+      signal: AbortSignal.timeout(5000),
       next: { revalidate: 3600 },
     });
 
