@@ -1,10 +1,11 @@
 "use client";
 
-import { defineConfig } from "sanity";
+import { buildLegacyTheme, defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 
 import { sanityTarget } from "./src/sanity/env";
 import { schemaTypes } from "./src/sanity/schemaTypes";
+import { studioPalette } from "./src/sanity/theme";
 
 // The profile is one document for the whole site. It is listed once, opened by its fixed id,
 // and cannot be created again, deleted, duplicated or unpublished.
@@ -24,6 +25,14 @@ export default defineConfig({
   projectId: target?.projectId ?? "unset",
   dataset: target?.dataset ?? "unset",
   basePath: "/studio",
+  // A legacy theme fixes the Studio to the one scheme its background implies, so the
+  // black Studio does not turn light when the browser asks for a light scheme.
+  theme: buildLegacyTheme(studioPalette),
+  // None of releases, scheduled drafts or scheduled publishing is used, and each adds a tool,
+  // a menu or an action when left on.
+  releases: { enabled: false },
+  scheduledDrafts: { enabled: false },
+  scheduledPublishing: { enabled: false },
   plugins: [
     structureTool({
       structure: (S) =>
