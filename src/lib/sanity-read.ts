@@ -35,7 +35,7 @@ function client(target: Target): SanityClient {
 }
 
 const IMAGE_REF = /^image-(.+)-(\d+x\d+)-([a-z0-9]+)$/;
-const FILE_REF = /^file-(.+)-([a-z0-9]+)$/;
+const FILE_REF = /^file-([A-Za-z0-9]+)-([a-z0-9]+)$/;
 
 /** Where every asset address starts. */
 export const SANITY_CDN = "https://cdn.sanity.io/";

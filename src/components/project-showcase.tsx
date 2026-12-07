@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Lock } from "lucide-react";
 import { Card } from "@heroui/react";
 
 import type { Project } from "@/lib/content";
@@ -49,8 +50,16 @@ export function ProjectShowcase({ project }: { project: Project }) {
             media ? "bg-linear-to-t from-black/90 via-black/60 to-transparent pt-20 text-white" : "text-foreground"
           )}
         >
-          {project.status && (
-            <p className="text-[10px] font-medium uppercase tracking-widest opacity-70">{project.status}</p>
+          {(project.status || project.privateRepository) && (
+            <p className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-widest">
+              {project.status && <span className="opacity-70">{project.status}</span>}
+              {project.privateRepository && (
+                <span className="inline-flex items-center gap-1 rounded-sm border border-current px-1.5 py-px">
+                  <Lock className="size-2.5" aria-hidden />
+                  Private
+                </span>
+              )}
+            </p>
           )}
           <h3 className="mt-1 text-lg leading-tight font-bold tracking-tight">{project.title}</h3>
           {project.description && (

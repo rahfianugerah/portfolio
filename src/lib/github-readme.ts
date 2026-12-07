@@ -17,6 +17,7 @@ export async function fetchReadme(repo: string): Promise<string | null> {
   try {
     const response = await fetch(`https://api.github.com/repos/${owner}/${name}/readme`, {
       headers: { Accept: "application/vnd.github.raw+json" },
+      signal: AbortSignal.timeout(5000),
       next: { revalidate: 3600 },
     });
 
@@ -60,4 +61,23 @@ export function repoFor(project: {
     if (match) return `${match[1]}/${match[2]}`;
   }
   return null;
+}
+
+const isGitHubHost = (href: string): boolean => {
+  try {
+    const host = new URL(href).hostname.toLowerCase().replace(/\.$/, "");
+    return host === "github.com" || host.endsWith(".github.com");
+  } catch {
+    return false;
+  }
+};
+
+/** The links a project shows: a private repository hides links by the github icon and by a github.com host. */
+export function visibleLinks<T extends { icon: string; href: string }>(project: {
+  privateRepository: boolean;
+  links: T[];
+}): T[] {
+  return project.privateRepository
+    ? project.links.filter((link) => link.icon !== "github" && !isGitHubHost(link.href))
+    : project.links;
 }

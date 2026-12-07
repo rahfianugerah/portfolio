@@ -19,7 +19,7 @@ export const post = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({ name: "summary", title: "Summary", type: "text" }),
-    defineField({ name: "coverImage", title: "Cover image", type: "image" }),
+    defineField({ name: "coverImage", title: "Cover Image", type: "image" }),
     defineField({ name: "tags", title: "Tags", type: "array", of: [{ type: "string" }] }),
     defineField({ name: "publishedAt", title: "Published at", type: "datetime" }),
     defineField({
@@ -31,7 +31,7 @@ export const post = defineType({
     }),
   ],
   orderings: [
-    { name: "publishedAtDesc", title: "Newest first", by: [{ field: "publishedAt", direction: "desc" }] },
+    { name: "publishedAtDesc", title: "Newest First", by: [{ field: "publishedAt", direction: "desc" }] },
   ],
   preview: { select: { title: "title", subtitle: "publishedAt", media: "coverImage" } },
 });

@@ -1,17 +1,16 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import ReactMarkdown from "react-markdown";
-import rehypeRaw from "rehype-raw";
-import rehypeSanitize from "rehype-sanitize";
-import remarkGfm from "remark-gfm";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Lock } from "lucide-react";
 
 import BlurFade from "@/components/magicui/blur-fade";
 import { Badge } from "@/components/ui/badge";
+import { DocumentationMarkdown } from "@/components/documentation-markdown";
 import { Icons } from "@/components/icons";
 import { getProject, getProjects, type ProjectLinkIcon } from "@/lib/content";
-import { fetchReadme, inRepo, repoFor } from "@/lib/github-readme";
+import { fetchDocumentation } from "@/lib/documentation";
+import { fetchReadme, repoFor, visibleLinks } from "@/lib/github-readme";
+import { sanityTarget } from "@/sanity/env";
 
 const LINK_ICON: Record<ProjectLinkIcon, (props: { className?: string }) => React.JSX.Element> = {
   globe: Icons.globe,
@@ -35,10 +34,12 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
   const project = await getProject(params.slug);
   if (!project) notFound();
 
-  // The documentation is the repository's own README, so it cannot fall out of step with
-  // the code the way a second copy written here would.
-  const repo = repoFor(project);
-  const readme = repo ? await fetchReadme(repo) : null;
+  // An uploaded file wins. Without one, a public project shows its repository's own README,
+  // which cannot fall out of step with the code, and a private one never asks GitHub.
+  const target = sanityTarget();
+  const uploaded = project.documentationUrl && target ? await fetchDocumentation(project.documentationUrl, target) : null;
+  const repo = project.privateRepository ? null : repoFor(project);
+  const readme = !uploaded && repo ? await fetchReadme(repo) : null;
 
   const gallery = project.gallery.length > 0
     ? project.gallery
@@ -73,7 +74,13 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
               {project.status}
             </Badge>
           )}
-          {project.links.map((link) => {
+          {project.privateRepository && (
+            <Badge variant="outline" className="gap-1 text-[10px] font-normal">
+              <Lock className="size-2.5" aria-hidden />
+              Private
+            </Badge>
+          )}
+          {visibleLinks(project).map((link) => {
             const Icon = LINK_ICON[link.icon] ?? Icons.github;
             return (
               <Link
@@ -151,7 +158,9 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
             Documentation.
           </h2>
 
-          {readme ? (
+          {uploaded ? (
+            <DocumentationMarkdown repo={null}>{uploaded}</DocumentationMarkdown>
+          ) : readme ? (
             <>
               <p className="mt-1 text-xs text-muted-foreground">
                 Read from{" "}
@@ -166,50 +175,17 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
                 , so it is whatever the repository says today.
               </p>
 
-              {/*
-               * A README's own HTML renders as it does on GitHub: rehype-raw parses it, then
-               * rehype-sanitize cleans it with its default schema, which follows GitHub's. The
-               * README comes from outside this codebase, so nothing skips the sanitizer.
-               */}
-              <article className="readme prose mt-5 max-w-none wrap-break-word text-sm dark:prose-invert">
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  rehypePlugins={[rehypeRaw, rehypeSanitize]}
-                  components={{
-                    // next/image needs a configured host and a README points anywhere, so
-                    // these stay plain img elements, keeping the width, height, and align the
-                    // README gave them. react-markdown also passes its syntax node, which is not
-                    // an attribute.
-                    img: ({ node, src, alt, ...attributes }) => {
-                      void node;
-                      return (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          {...attributes}
-                          src={inRepo(typeof src === "string" ? src : undefined, repo ?? "", "raw")}
-                          alt={alt ?? ""}
-                        />
-                      );
-                    },
-                    a: ({ node, href, children, ...attributes }) => {
-                      void node;
-                      return (
-                        <a {...attributes} href={inRepo(href, repo ?? "", "blob")} target="_blank" rel="noreferrer">
-                          {children}
-                        </a>
-                      );
-                    },
-                  }}
-                >
-                  {readme}
-                </ReactMarkdown>
-              </article>
+              <DocumentationMarkdown repo={repo}>{readme}</DocumentationMarkdown>
             </>
           ) : (
             <p className="mt-2 text-sm text-muted-foreground">
-              {repo
-                ? `No README could be read from ${repo}.`
-                : "This project has no repository attached, so there is no README to show."}
+              {project.privateRepository
+                ? project.documentationUrl
+                  ? "The documentation could not be read right now."
+                  : "The source is private, and no documentation has been uploaded yet."
+                : repo
+                  ? `No README could be read from ${repo}.`
+                  : "This project has no repository attached, so there is no README to show."}
             </p>
           )}
         </section>

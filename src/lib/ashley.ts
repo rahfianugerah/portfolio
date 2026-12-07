@@ -1,3 +1,4 @@
+import { visibleLinks } from "@/lib/github-readme";
 import type { Row } from "@/lib/sanity-read";
 
 /** What Ashley knows: her prompt, and the resume built from the published documents. */
@@ -29,6 +30,17 @@ export const ASHLEY_PROMPT = [
 
 type Item = Record<string, unknown>;
 
+const isLink = (value: unknown): value is { icon: string; href: string } =>
+  typeof value === "object" && value !== null && "icon" in value && typeof value.icon === "string" && "href" in value && typeof value.href === "string";
+
+/** A private project without its source links, its repository name, or its documentation address. */
+function unlisted(project: Item): Item {
+  if (project.privateRepository !== true) return project;
+  const rest = Object.fromEntries(Object.entries(project).filter(([name]) => name !== "documentation" && name !== "readmeRepo"));
+  const links = Array.isArray(rest.links) ? rest.links.filter(isLink) : [];
+  return { ...rest, links: visibleLinks({ privateRepository: true, links }) };
+}
+
 /** The resume Ashley is told, with each role and course carrying its organization. */
 export function buildResume(rows: Row[]) {
   const byType: Record<string, Item[]> = Object.fromEntries(RESUME_TYPES.map((type) => [type, []]));
@@ -55,7 +67,7 @@ export function buildResume(rows: Row[]) {
     roles: byType.role.map((item) => joined(item, "company")),
     education: byType.education.map((item) => joined(item, "school")),
     achievements: byType.achievement,
-    projects: byType.project,
+    projects: byType.project.map(unlisted),
     certificates: byType.certificate,
     skills: byType.skillGroup,
   };
