@@ -69,7 +69,7 @@ export const profile = documentType(
   "profile",
   "Profile",
   [
-    text("name", "Full name", { required: true }),
+    text("name", "Full Name", { required: true }),
     text("initials", "Initials", { description: "Shown when an avatar fails to load." }),
     text("role", "Role", {
       required: true,
@@ -77,9 +77,9 @@ export const profile = documentType(
     }),
     textarea("summary", "Summary", { description: "The About paragraph. Markdown is rendered." }),
     text("location", "Location"),
-    url("locationLink", "Location link"),
+    url("locationLink", "Location Link"),
     image("avatar", "Portrait"),
-    image("logo", "Site logo", {
+    image("logo", "Site Logo", {
       description:
         "Shown in the header instead of the written wordmark. Leave empty to keep the wordmark.",
     }),
@@ -87,14 +87,14 @@ export const profile = documentType(
       description:
         "A PDF. The portfolio's CV button and the dock open it, so replacing the CV is choosing a new file here.",
     }),
-    objectList("social", "Social links", "socialLink", "Link", [
+    objectList("social", "Social Links", "socialLink", "Link", [
       text("name", "Name", { required: true }),
       url("url", "URL", { required: true }),
       select("icon", "Icon", iconOptions.social, {
         required: true,
         description: "Which icon the site draws for this link.",
       }),
-      boolean("inNavbar", "Show in the dock"),
+      boolean("inNavbar", "Show in the Dock"),
     ]),
   ],
   by("name"),
@@ -134,7 +134,7 @@ const role = documentType(
     text("start", "Start", { required: true, description: 'Written the way it should read, for example "Sep 2025".' }),
     text("end", "End", { description: "Leave empty for a position still held." }),
     stringList("badges", "Badges"),
-    stringList("description", "What the role covered", { description: "One line per point." }),
+    stringList("description", "What the Role Covered", { description: "One line per point." }),
   ],
   by("title"),
 );
@@ -147,7 +147,7 @@ const education = documentType(
       required: true,
       description: "The school. Shared with any role held at the same place.",
     }),
-    text("degree", "Degree or programme", { required: true }),
+    text("degree", "Degree or Programme", { required: true }),
     text("start", "Start", { required: true }),
     text("end", "End", { description: "Leave empty while still studying." }),
     stringList("description", "Detail", { description: "One line per point." }),
@@ -183,8 +183,8 @@ const certificate = documentType(
       "kind",
       "Kind",
       [
-        { value: "professional", label: "Professional certification" },
-        { value: "learning", label: "Course completion" },
+        { value: "professional", label: "Professional Certification" },
+        { value: "learning", label: "Course Completion" },
       ],
       { required: true },
     ),
@@ -208,10 +208,10 @@ const project = documentType(
     text("status", "Status", { description: "Maintained, Archived, In Progress, and so on." }),
     textarea("description", "Description"),
     stringList("technologies", "Technologies"),
-    image("image", "Preview image", { description: "Shown on the project page. Landscape reads best." }),
-    url("video", "Preview video URL", { description: "Plays in place of the image when set." }),
+    image("image", "Preview Image", { description: "Shown on the project page. Landscape reads best." }),
+    url("video", "Preview Video URL", { description: "Plays in place of the image when set." }),
     imageList("gallery", "Gallery", { description: "One image address per line, as many as you like." }),
-    text("readmeRepo", "GitHub repository", {
+    text("readmeRepo", "GitHub Repository", {
       description:
         "owner/repo, for example rahfianugerah/portfolio. Its README is rendered as the documentation. Leave empty to take it from the source link.",
     }),
@@ -224,7 +224,7 @@ const project = documentType(
         "icon",
         "Icon",
         [
-          { value: "github", label: "Source code" },
+          { value: "github", label: "Source Code" },
           { value: "globe", label: "Website" },
         ],
         { required: true },
@@ -237,7 +237,7 @@ const project = documentType(
 
 const skillGroup = documentType(
   "skillGroup",
-  "Skill groups",
+  "Skill Groups",
   [
     text("title", "Group", { required: true, description: 'For example "Languages" or "Frameworks".' }),
     stringList("items", "Technologies", { required: true }),
@@ -257,7 +257,7 @@ const moment = documentType(
   "Moments",
   [
     image("image", "Photograph", { required: true }),
-    text("alt", "Alternative text", {
+    text("alt", "Alternative Text", {
       required: true,
       description: "What the photograph shows, for anyone who cannot see it.",
     }),
@@ -283,7 +283,7 @@ const quote = documentType(
 
 const hirePlatform = documentType(
   "hirePlatform",
-  "Hire platforms",
+  "Hire Platforms",
   [
     text("name", "Name", { required: true, description: "Shown as written, a note in brackets included." }),
     url("url", "URL", { required: true }),
@@ -305,7 +305,7 @@ const hirePlatform = documentType(
 
 const pageMeta = documentType(
   "pageMeta",
-  "Page metadata",
+  "Page Metadata",
   [
     select(
       "site",
@@ -320,7 +320,7 @@ const pageMeta = documentType(
       required: true,
       description: "The path exactly as it appears in the address bar, for example /project.",
     }),
-    text("title", "Browser title", {
+    text("title", "Browser Title", {
       required: true,
       description: "Shown in the tab and in search results, before the site name.",
     }),
@@ -338,7 +338,7 @@ const pageMeta = documentType(
 
 const clientProject = documentType(
   "clientProject",
-  "Client engagements",
+  "Client Engagements",
   [
     text("client", "Client", { required: true }),
     text("sector", "Sector"),
@@ -346,7 +346,7 @@ const clientProject = documentType(
     textarea("summary", "Summary", { description: "What the engagement set out to solve, in the client's terms." }),
     stringList("services", "Services"),
     textarea("outcome", "Outcome", { description: "The measurable result the client agreed to." }),
-    image("image", "Preview image"),
+    image("image", "Preview Image"),
   ],
   by("client"),
 );
@@ -368,7 +368,7 @@ const counter = documentType(
 
 const pricingTier = documentType(
   "pricingTier",
-  "Consulting pricing",
+  "Consulting Pricing",
   [
     text("name", "Name", { required: true, description: "The engagement, for example Technical Audit." }),
     text("price", "Price", {
@@ -378,15 +378,15 @@ const pricingTier = documentType(
     }),
     text("cycle", "Billing", { description: "Shown beside the price, for example one-time or per month." }),
     textarea("description", "Description"),
-    stringList("features", "What is included"),
-    boolean("recommended", "Mark as popular"),
+    stringList("features", "What Is Included"),
+    boolean("recommended", "Mark as Popular"),
   ],
   joined("name", "price"),
 );
 
 const consultingService = documentType(
   "consultingService",
-  "Consulting services",
+  "Consulting Services",
   [
     text("title", "Title", { required: true }),
     textarea("body", "Description", { required: true }),
@@ -409,14 +409,14 @@ const consultingService = documentType(
 
 const principle = documentType(
   "principle",
-  "Consulting principles",
+  "Consulting Principles",
   [text("title", "Title", { required: true }), textarea("body", "Description", { required: true })],
   by("title"),
 );
 
 const processStep = documentType(
   "processStep",
-  "Consulting process",
+  "Consulting Process",
   [
     text("step", "Step", { required: true, description: "Written the way it should read, for example 01." }),
     text("title", "Title", { required: true }),
