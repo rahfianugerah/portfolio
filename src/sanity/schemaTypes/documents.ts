@@ -51,6 +51,13 @@ const joined = (...fields: string[]): Preview => ({
   }),
 });
 
+/** The Markdown file both project types can carry, shown as the page's documentation. */
+const documentationFile = file("documentation", "Documentation", {
+  accept: ".md,text/markdown",
+  description:
+    "A Markdown file, dragged in. Shown as the project's documentation instead of the repository README.",
+});
+
 const iconOptions = {
   social: [
     { value: "github", label: "GitHub" },
@@ -214,6 +221,10 @@ const project = documentType(
     text("readmeRepo", "GitHub Repository", {
       description:
         "owner/repo, for example rahfianugerah/portfolio. Its README is rendered as the documentation. Leave empty to take it from the source link.",
+    }),
+    documentationFile,
+    boolean("privateRepository", "Private Repository", {
+      description: "Shows a Private tag and hides every source code link. The documentation still shows.",
     }),
     objectList("links", "Links", "projectLink", "Link", [
       text("label", "Label", {

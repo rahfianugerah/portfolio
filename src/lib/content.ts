@@ -34,6 +34,10 @@ export type Project = {
   gallery: string[];
   /** "owner/repo", whose README is rendered as the project's documentation. */
   readmeRepo: string | null;
+  /** A private repository shows a Private tag and no source link; its documentation still shows. */
+  privateRepository: boolean;
+  /** The uploaded Markdown file on the Sanity CDN, shown in place of the repository README. */
+  documentationUrl: string | null;
   links: ProjectLink[];
 };
 
@@ -183,6 +187,8 @@ function toProject({ id, data }: Row): Project {
     video: optional(data.video),
     gallery: list(data.gallery),
     readmeRepo: optional(data.readmeRepo),
+    privateRepository: data.privateRepository === true,
+    documentationUrl: optional(data.documentation),
     links: list<ProjectLink>(data.links),
   };
 }

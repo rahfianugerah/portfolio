@@ -32,8 +32,15 @@ export const boolean = (name: string, title: string, options: Options = {}) =>
 export const image = (name: string, title: string, options: Options = {}) =>
   defineField({ name, title, type: "image", ...common(options) });
 
-export const file = (name: string, title: string, options: Options = {}) =>
-  defineField({ name, title, type: "file", ...common(options) });
+/** A file upload field, optionally limited to the types in `accept`. */
+export const file = (name: string, title: string, options: Options & { accept?: string } = {}) =>
+  defineField({
+    name,
+    title,
+    type: "file",
+    options: options.accept ? { accept: options.accept } : undefined,
+    ...common(options),
+  });
 
 export const select = (name: string, title: string, choices: Choice[], options: Options = {}) =>
   defineField({

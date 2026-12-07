@@ -62,3 +62,22 @@ export function repoFor(project: {
   }
   return null;
 }
+
+const isGitHubHost = (href: string): boolean => {
+  try {
+    const host = new URL(href).hostname.toLowerCase().replace(/\.$/, "");
+    return host === "github.com" || host.endsWith(".github.com");
+  } catch {
+    return false;
+  }
+};
+
+/** The links a project shows: a private repository hides links by the github icon and by a github.com host. */
+export function visibleLinks<T extends { icon: string; href: string }>(project: {
+  privateRepository: boolean;
+  links: T[];
+}): T[] {
+  return project.privateRepository
+    ? project.links.filter((link) => link.icon !== "github" && !isGitHubHost(link.href))
+    : project.links;
+}
