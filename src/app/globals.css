@@ -328,3 +328,24 @@ img,
 video {
   -webkit-user-drag: none;
 }
+
+/* With CopyGuard: printing and Save as PDF show one line instead of the page, and a Print Screen
+   keypress blanks it briefly. Matched on the html attributes the guard sets. */
+@media print {
+  html[data-site-guard] body > * {
+    display: none !important;
+  }
+
+  html[data-site-guard] body::before {
+    content: "This page is not available in print. Share its link instead.";
+    display: block;
+    padding: 40vh 1rem 0;
+    text-align: center;
+    color: #000;
+    font-size: 1.125rem;
+  }
+}
+
+html[data-site-guard][data-screenshot-hidden] body > * {
+  visibility: hidden !important;
+}
