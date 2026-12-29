@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 import type { Metadata } from "next";
 
-import { Inter as FontSans, Source_Code_Pro } from "next/font/google";
+import { Inter as FontSans, Montserrat, Source_Code_Pro } from "next/font/google";
 
 const inter = FontSans({
   subsets: ["latin", "latin-ext"],
@@ -20,6 +20,14 @@ const sourceCodePro = Source_Code_Pro({
   style: ["normal", "italic"],
   variable: "--font-source-code",
   fallback: ["monospace"],
+  display: "swap",
+});
+
+// Only a project's byline is set in it, through ProjectTitle.
+const montserrat = Montserrat({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500"],
+  variable: "--font-montserrat",
   display: "swap",
 });
 
@@ -90,7 +98,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn(sourceCodePro.variable, inter.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn(sourceCodePro.variable, inter.variable, montserrat.variable)} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

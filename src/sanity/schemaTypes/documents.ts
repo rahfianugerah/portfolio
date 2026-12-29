@@ -211,12 +211,22 @@ const project = documentType(
   "Projects",
   [
     text("title", "Title", { required: true }),
+    text("byline", "Byline", {
+      description:
+        'Shown after the title, for example "by Maharum Group". With one, the title is set in Inter and the byline in Montserrat.',
+    }),
     text("slug", "Slug", { required: true }),
     text("status", "Status", { description: "Maintained, Archived, In Progress, and so on." }),
     textarea("description", "Description"),
     stringList("technologies", "Technologies"),
-    image("image", "Preview Image", { description: "Shown on the project page. Landscape reads best." }),
-    url("video", "Preview Video URL", { description: "Plays in place of the image when set." }),
+    image("icon", "Icon", {
+      description: "A square PNG with no background, 512 pixels or larger. Shown in the grid, in the moving names, and on the project page.",
+    }),
+    image("iconDark", "Icon for Dark Theme", {
+      description: "Only for an icon that disappears on black, such as a black one. Leave empty when one file reads on both.",
+    }),
+    image("image", "Cover Image", { description: "Used only when there is no icon. Landscape reads best." }),
+    url("video", "Preview Video URL", { description: "Plays in place of the icon or the cover when set." }),
     imageList("gallery", "Gallery", { description: "One image address per line, as many as you like." }),
     text("readmeRepo", "GitHub Repository", {
       description:

@@ -26,9 +26,16 @@ export type Project = {
   id: string;
   slug: string;
   title: string;
+  /** Who the project was made for or with, for example "by Maharum Group". */
+  byline: string | null;
   status: string;
   description: string;
   technologies: string[];
+  /** A transparent icon, shown on the page's own ground. */
+  icon: string | null;
+  /** The same icon for the dark theme, for one that is only readable on white. */
+  iconDark: string | null;
+  /** The cover, shown only by a project without an icon. */
   image: string | null;
   video: string | null;
   gallery: string[];
@@ -180,9 +187,12 @@ function toProject({ id, data }: Row): Project {
     id,
     slug: text(data.slug),
     title: text(data.title),
+    byline: optional(data.byline),
     status: text(data.status),
     description: text(data.description),
     technologies: list(data.technologies),
+    icon: optional(data.icon),
+    iconDark: optional(data.iconDark),
     image: optional(data.image),
     video: optional(data.video),
     gallery: list(data.gallery),
