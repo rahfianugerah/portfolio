@@ -86,16 +86,15 @@ export default async function ProjectPage() {
 
         <ProjectMarquee projects={projects} className="border-t" />
 
-        <BentoGrid className="auto-rows-[18rem] grid-cols-1 md:grid-cols-2 lg:auto-rows-[15rem] lg:grid-flow-row-dense lg:grid-cols-3">
-          {projects.map((project, i) => (
-            <BlurFade
-              key={project.id}
-              delay={DELAY * (2 + i)}
-              className={cn("h-full", span(i, projects.length))}
-            >
-              <ProjectShowcase project={project} />
-            </BlurFade>
-          ))}
+        <BentoGrid className="auto-rows-[18rem] grid-cols-1 md:grid-cols-2 lg:auto-rows-[16rem] lg:grid-flow-row-dense lg:grid-cols-3">
+          {projects.map((project, i) => {
+            const cell = span(i, projects.length);
+            return (
+              <BlurFade key={project.id} delay={DELAY * (2 + i)} className={cn("h-full", cell)}>
+                <ProjectShowcase project={project} large={cell.includes("row-span-2")} />
+              </BlurFade>
+            );
+          })}
         </BentoGrid>
       </section>
 

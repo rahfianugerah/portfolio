@@ -7,6 +7,8 @@ import BlurFade from "@/components/magicui/blur-fade";
 import { Badge } from "@/components/ui/badge";
 import { DocumentationMarkdown } from "@/components/documentation-markdown";
 import { Icons } from "@/components/icons";
+import { ProjectIcon } from "@/components/project-icon";
+import { ProjectTitle } from "@/components/project-title";
 import { getProject, getProjects, type ProjectLinkIcon } from "@/lib/content";
 import { fetchDocumentation } from "@/lib/documentation";
 import { fetchReadme, repoFor, visibleLinks } from "@/lib/github-readme";
@@ -43,7 +45,7 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
 
   const gallery = project.gallery.length > 0
     ? project.gallery
-    : project.image
+    : project.image && !project.icon
       ? [project.image]
       : [];
 
@@ -58,8 +60,11 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
           All projects
         </Link>
 
+        <ProjectIcon project={project} className="mt-6 size-18" />
+
         <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-          {project.title}.
+          <ProjectTitle project={project} />
+          {!project.byline && !project.title.endsWith(".") && "."}
         </h1>
 
         {project.description && (
