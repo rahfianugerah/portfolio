@@ -80,7 +80,7 @@ Open `http://localhost:3000/studio` locally, or `https://studio.rahfi.pro/studio
 
 The Studio is pitch black with white text, set in Google Sans, and stays in its dark scheme whatever the browser asks for. Its Releases tool, Scheduling, and scheduled publishing are switched off, and every type, field, and option label is in Title Case. Status colours such as danger, warning, and success keep Sanity's defaults.
 
-A project takes two optional settings. **Documentation** is a Markdown file dragged into the field: when set, the project page shows it instead of the GitHub README, which is never changed. **Private Repository** shows a Private tag and hides every source code link, and the documentation still shows. A private project with no upload says so on its page and never calls GitHub.
+A project takes four optional settings. **Icon** is a square PNG with no background, 512 pixels or larger, shown in the grid, in the moving names, and on the project page; one that is only readable on white takes a second file in **Icon for Dark Theme**. **Byline** follows the title, such as `by Maharum Group`: with one, the title is set in Inter and the byline in Montserrat. **Documentation** is a Markdown file dragged into the field: when set, the project page shows it instead of the GitHub README, which is never changed. **Private Repository** shows a Private tag and hides every source code link, and the documentation still shows. A private project with no upload says so on its page and never calls GitHub.
 
 A client engagement takes a **Slug**, a **Client Link**, and the same Documentation field. The consulting site reads them for its `/project/[slug]` page.
 
@@ -220,7 +220,7 @@ npx sanity documents query --dataset production --api-version v2021-06-07 "*[!(_
 ```text
 sanity.config.ts            # The Studio's configuration, with the profile as a singleton
 sanity.cli.ts               # The Sanity CLI's project and dataset
-next.config.mjs             # Unoptimized images, and the /service redirect
+next.config.mjs             # Unoptimized images, and the redirects
 vercel.json                 # Region, branch deployment, and response headers, with the studio host's own set
 supabase/schema.sql         # Visitor counters and the rate limiter, run again after any change
 scripts/                    # import-content.mjs and its inputs in import-data/, run by the owner
