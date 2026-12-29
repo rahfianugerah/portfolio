@@ -20,6 +20,13 @@ const nextConfig = {
         destination: "https://consulting.rahfi.pro/#services",
         permanent: false,
       },
+      // Both assistants were rebuilt under a new name.
+      { source: "/project/codepilot", destination: "/project/zayn", permanent: true },
+      {
+        source: "/project/the-assistant-gemma-3-4b-powered-chatbot-assistant",
+        destination: "/project/alfred",
+        permanent: true,
+      },
     ];
   },
 };
